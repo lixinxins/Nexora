@@ -51,7 +51,7 @@ function AboutDialog({ onClose }) {
               {copied ? <Check /> : <Copy />}
               {copied ? '已复制' : '复制 QQ'}
             </button>
-            <a href="https://github.com/lixinxins/QuillDB" target="_blank" rel="noreferrer">
+            <a href="https://github.com/lixinxins/Nexora" target="_blank" rel="noreferrer">
               <GithubLogo />
               开源项目主页
             </a>
