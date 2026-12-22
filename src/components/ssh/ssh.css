@@ -1,0 +1,628 @@
+.nx-board:not([hidden]) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--border);
+}
+.nx-board.focus:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: var(--bg-elevated);
+}
+.nx-board.focus .nx-cell:not(.chosen) .nx-toolbar {
+  opacity: 0.85;
+}
+.nx-cell {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.nx-cell.chosen {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  z-index: 1;
+}
+.nx-cell.chosen:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px solid var(--primary);
+  z-index: 4;
+}
+.nx-divider {
+  z-index: 6;
+  position: absolute;
+  touch-action: none;
+}
+.nx-divider.x {
+  width: 6px;
+  top: 0;
+  bottom: 0;
+  cursor: col-resize;
+  transform: translateX(-50%);
+}
+.nx-divider.y {
+  height: 6px;
+  left: 0;
+  right: 0;
+  cursor: row-resize;
+  transform: translateY(-50%);
+}
+.nx-divider:hover {
+  background: var(--primary);
+}
+.nx-toolbar,
+.nx-host,
+.nx-foot,
+.nx-line,
+.nx-offline,
+.nx-tools header,
+.nx-ssh-dialog header,
+.nx-ssh-dialog footer,
+.nx-tools footer,
+.nx-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.nx-toolbar,
+.nx-foot,
+.nx-offline {
+  flex: none;
+  background: var(--bg-surface);
+  color: var(--text);
+  padding: 0 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.nx-toolbar {
+  height: 42px;
+  border-bottom: 1px solid var(--border);
+  gap: 3px;
+  overflow: auto;
+}
+.nx-host {
+  margin-right: auto;
+  flex: 1;
+}
+.nx-host strong,
+.nx-line > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.nx-host b {
+  font-size: 10px;
+  background: var(--primary-surface);
+  color: var(--primary);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.nx-host .production,
+.nx-foot b,
+.nx-ssh-dialog b {
+  color: #e24a48;
+}
+.nx-host .production {
+  background: #f047471a;
+}
+.nx-ssh-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #94a3b8;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.nx-ssh-dot.online {
+  background: #16b18a;
+}
+.nx-ssh-dot.connecting {
+  background: #4988fa;
+}
+.nx-ssh-dot.failed {
+  background: #ef5858;
+}
+:is(.nx-toolbar, .nx-menu, .nx-tools, .nx-ssh-dialog, .nx-actions, .nx-offline, .nx-foot) button {
+  font: inherit;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  min-height: 28px;
+  cursor: pointer;
+  padding: 4px 7px;
+  flex-shrink: 0;
+}
+.nx-toolbar svg {
+  height: 16px;
+  width: 16px;
+}
+:is(.nx-toolbar, .nx-menu, .nx-tools, .nx-ssh-dialog, .nx-actions, .nx-offline, .nx-foot)
+  button:is(:hover, [aria-pressed='true']):not(:disabled) {
+  background: var(--primary-surface);
+  color: var(--primary);
+}
+:is(.nx-toolbar, .nx-menu, .nx-tools, .nx-ssh-dialog, .nx-actions) button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+.nx-foot {
+  height: 26px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  gap: 14px;
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+}
+.nx-foot button {
+  margin-left: auto;
+  color: var(--primary);
+}
+.nx-offline {
+  padding: 6px 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-height: 25%;
+  overflow: auto;
+}
+.nx-offline button {
+  color: var(--primary);
+  margin-left: auto;
+}
+.nx-dismiss {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+.nx-menu,
+.nx-notice {
+  position: absolute;
+  right: 8px;
+  top: 40px;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+  padding: 8px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 12px;
+  box-shadow: 0 8px 28px #06173626;
+  max-height: calc(100% - 46px);
+  overflow: auto;
+}
+.nx-menu button {
+  justify-content: flex-start;
+}
+.nx-line {
+  justify-content: space-between;
+}
+.nx-tools,
+.nx-ssh-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  color: var(--text);
+  background: var(--bg-elevated);
+  font-size: 13px;
+  overflow: auto;
+}
+.nx-tools {
+  flex: none;
+  border-left: 1px solid var(--border);
+}
+.nx-tools > * {
+  flex-shrink: 0;
+}
+.nx-tools .nx-line button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: block;
+}
+.nx-tools small,
+.nx-ssh-dialog small {
+  display: block;
+  opacity: 0.78;
+  line-height: 1.6;
+}
+.nx-tools header strong,
+.nx-ssh-dialog header strong {
+  margin-right: auto;
+  font-size: 14px;
+}
+.nx-ssh-dialog {
+  margin: auto;
+  width: min(560px, 92vw);
+  max-height: 88vh;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 18px 70px #08133535;
+  overflow-wrap: anywhere;
+}
+.nx-ssh-dialog::backdrop {
+  background: #08153255;
+}
+.nx-ssh-dialog footer,
+.nx-tools footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.nx-ssh-dialog button.nx-run,
+.nx-tools button.nx-run {
+  background: var(--primary);
+  color: white;
+  padding-inline: 14px;
+}
+.nx-ssh-dialog pre {
+  overflow: auto;
+  max-height: 48vh;
+  white-space: pre-wrap;
+  font: 12px/1.6 var(--font-mono);
+  background: #131829;
+  color: #d8e1f5;
+  padding: 12px;
+}
+:is(.nx-tools, .nx-menu, .nx-ssh-dialog, .nx-actions) :is(input:not([type='checkbox']), select, textarea) {
+  min-width: 0;
+  border: 1px solid var(--border);
+  color: inherit;
+  background: var(--bg-surface);
+  border-radius: 6px;
+  padding: 6px;
+  font-size: 12px;
+}
+.nx-ssh-dialog textarea,
+.nx-tools textarea {
+  font: 13px/1.6 var(--font-mono);
+  resize: vertical;
+  min-height: 80px;
+}
+.nx-actions {
+  padding: 3px 8px;
+  font-size: 12px;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.nx-pane :is(.ssh-file-panel, .ssi-panel, .nx-tools) {
+  max-width: min(85%, calc(100% - 80px));
+}
+@container (max-width:850px) {
+  .nx-toolbar button span {
+    display: none;
+  }
+  .nx-toolbar {
+    gap: 0;
+    padding: 0 5px;
+  }
+}
+@container (max-width:550px) {
+  .nx-toolbar {
+    height: auto;
+    min-height: 38px;
+    flex-wrap: wrap;
+    padding: 4px;
+  }
+  .nx-host {
+    flex-basis: 100%;
+    padding: 2px 6px;
+  }
+  .nx-foot {
+    gap: 6px;
+  }
+  .nx-pane :is(.ssh-file-panel, .ssi-panel, .nx-tools) {
+    position: absolute;
+    inset: 70px 0 26px auto;
+    max-width: 100%;
+    z-index: 5;
+    background: var(--bg-elevated);
+  }
+}
+.nx-rate {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  font: 12px/1.6 var(--font-mono);
+  padding: 6px 0;
+}
+.nx-rate + small {
+  opacity: 0.75;
+}
+.nx-pane .ssi-header select {
+  background: var(--bg-surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.nx-ssh-dialog:has(.nx-cm),
+.nx-ssh-dialog:has(pre) {
+  width: min(980px, 94vw);
+}
+.nx-cm .cm-editor {
+  height: 52vh;
+  border: 1px solid var(--border);
+  background: white;
+  color: #172335;
+  font: 13px/1.65 var(--font-mono);
+}
+.nx-cm .cm-scroller {
+  overflow: auto;
+}
+.nx-ssh-dialog:has(pre) pre {
+  height: 46vh;
+  margin: 0;
+}
+.nx-ssh-dialog:has(.nx-cm) header {
+  user-select: text;
+}
+.nx-queue {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 9;
+  width: min(460px, calc(100% - 16px));
+  max-height: min(480px, calc(100% - 16px));
+  overflow: hidden;
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.nx-queue header,
+.nx-queue button,
+.nx-task > span,
+.nx-task-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nx-queue header {
+  flex: none;
+  height: 44px;
+  padding: 0 10px 0 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.nx-queue header > svg,
+.nx-active {
+  color: var(--primary);
+}
+.nx-queue header > span {
+  color: var(--muted);
+  margin: 0 auto 0 4px;
+  font-size: 11px;
+}
+.nx-queue button {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  height: 26px;
+  cursor: pointer;
+  border-radius: 5px;
+  padding: 0 7px;
+}
+.nx-queue button svg {
+  width: 14px;
+  height: 14px;
+}
+.nx-queue button:hover:not(:disabled) {
+  background: var(--primary-surface);
+  color: var(--primary);
+}
+.nx-queue button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.nx-queue ul {
+  overflow: auto;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+}
+.nx-task {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  grid-template-areas: "kind file status" "size size actions";
+  gap: 5px 10px;
+  padding: 12px 14px;
+}
+.nx-task + .nx-task {
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+.nx-task:hover {
+  background: var(--bg-hover);
+}
+.nx-task .nx-up,
+.nx-task .nx-down {
+  padding: 4px 6px;
+  width: fit-content;
+  border-radius: 5px;
+  font-size: 11px;
+  gap: 4px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.nx-up {
+  color: var(--primary);
+}
+.nx-down {
+  color: #087f94;
+}
+.nx-task-file > span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+.nx-task-file small {
+  color: var(--danger, #ca3845);
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.nx-task-size {
+  grid-area: size;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.nx-task-size progress {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  accent-color: var(--primary);
+}
+.nx-task-status {
+  grid-area: status;
+  justify-content: flex-end;
+  color: var(--muted);
+}
+.nx-task .nx-active,
+.nx-task-action button {
+  color: var(--primary);
+}
+.nx-done {
+  color: #09835f;
+}
+.nx-failed {
+  color: var(--danger, #ca3845);
+}
+:root[data-theme='dark'] .nx-done {
+  color: #4adea1;
+}
+:root[data-theme='dark'] .nx-down {
+  color: #53cbe1;
+}
+.nx-toolbar .nx-transfer-toggle[aria-expanded="true"] {
+  color: var(--primary);
+  background: var(--primary-surface);
+}
+.nx-transfer-toggle b {
+  min-width: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  font: 600 10px/17px var(--font-mono, monospace);
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+}
+.nx-transfer-toggle .nx-running { background: var(--primary); color: white; }
+.nx-transfer-toggle .nx-failed { background: var(--danger); color: white; }
+.nx-queue-empty { padding: 32px 12px; text-align: center; color: var(--muted); }
+.nx-task > :first-child { grid-area: kind; }
+.nx-task-file { grid-area: file; min-width: 0; font-weight: 550; }
+@container (max-width: 380px) {
+  .nx-queue header > span { font-size: 0; }
+  .nx-task { padding: 10px; gap: 5px; }
+  .nx-task-action span { display: none; }
+  .nx-task-action button, .nx-reveal-picker { padding-inline: 5px; }
+}
+.nx-pane .ssh-file-panel .nx-actions {
+  flex-shrink: 0;
+  line-height: 1.5;
+}
+.nx-pane .ssh-file-panel .nx-actions button {
+  padding: 4px;
+  font-size: 11px;
+}
+.nx-pane .ssh-file-panel .nx-actions label {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+}
+.nx-pane .ssh-file-toolbar {
+  overflow-x: auto;
+}
+.nx-pane .ssh-file-toolbar button {
+  flex: none;
+}
+.nx-cell .nx-pane .ssh-terminal-body {
+  position: relative;
+}
+.nx-cell .nx-pane .ssh-terminal-pane {
+  position: relative;
+}
+@container (max-width:550px) {
+  .nx-cell .nx-pane :is(.ssh-file-panel, .ssi-panel, .nx-tools) {
+    inset: 0 0 0 auto;
+  }
+}
+.nx-menu input[type='color'] {
+  width: 28px;
+  height: 26px;
+  padding: 2px;
+  cursor: pointer;
+}
+.nx-cell .nx-pane .nx-host strong {
+  user-select: text;
+}
+.nx-cell .nx-pane .nx-foot button {
+  flex: none;
+}
+
+.nx-task-action { grid-area: actions; }
+.nx-task-action .nx-task-remove { color: var(--muted); }
+.nx-task-action .nx-task-remove:hover:not(:disabled) {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.nx-task-action,
+.nx-reveal-picker {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+.nx-reveal-picker {
+  position: relative;
+  cursor: pointer;
+  color: var(--primary);
+  padding: 5px 7px;
+  border-radius: 5px;
+}
+.nx-reveal-picker svg {
+  width: 14px;
+  height: 14px;
+}
+.nx-reveal-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.nx-reveal-picker:is(:hover, :focus-within) {
+  background: var(--primary-surface);
+}

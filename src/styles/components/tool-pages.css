@@ -1,0 +1,281 @@
+/* 工具详情共用的操作区、数据源和结果区 */
+.nx-tool-panel {
+  min-width: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.nx-toolbox :is(.nx-tool-primary, .nx-tool-secondary) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 580;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nx-toolbox .nx-tool-primary { background: var(--nx-action); color: white; }
+.nx-toolbox .nx-tool-primary:hover:enabled { background: var(--nx-action-hover); }
+.nx-toolbox .nx-tool-primary.is-danger { background: #c93242; }
+.nx-toolbox .nx-tool-primary.is-danger:hover:enabled { background: #ae2234; }
+.nx-toolbox .nx-tool-secondary {
+  border-color: var(--nx-line);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+.nx-toolbox .nx-tool-secondary:hover:enabled { background: var(--bg-surface); border-color: var(--primary-border); }
+.nx-toolbox .nx-tool-secondary.is-danger { color: var(--tool-danger); }
+.nx-toolbox button:disabled { opacity: .5; cursor: not-allowed; }
+.nx-toolbox :is(.nx-tool-primary, .nx-tool-secondary, .nx-tool-switch) svg { width: 17px; height: 17px; }
+.nx-tool-actions, .nx-tool-switch, .nx-db-title, .nx-tool-search, .nx-tool-results > header, .nx-routine > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nx-tool-actions { justify-content: flex-end; flex-wrap: wrap; }
+.nx-toolbox-view small { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.nx-tool-switch {
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+.nx-tool-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 13px;
+  min-height: 30px;
+  color: var(--muted);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.nx-tool-switch button:hover { color: var(--text); }
+.nx-tool-switch button[aria-pressed="true"] {
+  background: var(--bg-elevated);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+  font-weight: 620;
+}
+.nx-tool-switch .is-danger[aria-pressed="true"] { color: var(--tool-danger); }
+.nx-tool-field { display: grid; min-width: 0; gap: 7px; color: var(--text-secondary); }
+.nx-tool-field > span { font-size: 12px; font-weight: 550; }
+.nx-tool-field :is(.searchable-select,.searchable-select-input,input) { min-width: 0; }
+.nx-tool-field .searchable-select-input input { border-color: var(--nx-line); background: var(--bg-elevated); }
+.nx-tool-field .searchable-select-input input:disabled { opacity: 1; background: var(--bg-surface); border-color: var(--border); }
+.nx-tool-field .searchable-select-input input:focus-visible, .nx-tool-search:focus-within, .nx-tool-sql:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-surface);
+}
+.nx-tool-field .searchable-select.open { z-index: 6; }
+.nx-tool-field .searchable-options { background: var(--bg-elevated); border-radius: 9px; }
+.nx-tool-field-error, .nx-tool-error, .nx-tool-success, .nx-transfer-warning {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: var(--tool-danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--bg-elevated));
+}
+.nx-tool-field-error { grid-column: 1 / -1; }
+.nx-tool-field-error button { background: transparent; color: inherit; border: 0; cursor: pointer; white-space: nowrap; text-decoration: underline; }
+.nx-tool-error svg { width: 19px; height: 19px; flex: none; }
+.nx-tool-success { color: var(--tool-success); background: color-mix(in srgb, var(--success) 9%, var(--bg-elevated)); }
+.nx-db-title { font-size: 15px; font-weight: 630; white-space: nowrap; }
+.nx-db-title svg {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 9px;
+  color: var(--primary);
+  background: var(--primary-surface);
+}
+.nx-db-title[data-side="target"] svg {
+  background: color-mix(in srgb, var(--success) 13%, transparent);
+  color: var(--tool-success);
+}
+.nx-tool-toolbar, .nx-compare-config {
+  flex: none;
+  display: grid;
+  gap: var(--tool-gap);
+  padding: var(--tool-gap);
+}
+.nx-tool-toolbar { grid-template-columns: repeat(2,minmax(0,1fr)) auto; align-items: end; }
+.nx-compare-row {
+  display: grid;
+  grid-template-columns: minmax(94px, auto) repeat(var(--compare-columns, 2),minmax(0,1fr));
+  align-items: center;
+  gap: var(--tool-gap);
+}
+.nx-toolbox-view[data-tool="data"] { --compare-columns: 3; }
+.nx-compare-row:has(.nx-tool-field:nth-child(4)) { --compare-columns: 3; }
+.nx-compare-row:has(.nx-tool-field:nth-child(5)) { --compare-columns: 4; }
+.nx-tool-toolbar:has(.nx-tool-field:nth-child(3)) { grid-template-columns: repeat(3,minmax(0,1fr)) auto; }
+.nx-compare-row .nx-db-title { align-self: end; min-height: 38px; }
+.nx-compare-row .nx-tool-field-error { grid-column: 1/-1; }
+.nx-compare-config footer { border-top: 1px solid var(--border); padding-top: 14px; gap: 15px; }
+.nx-compare-config footer small { margin-right: auto; flex: 1; min-width: 180px; }
+.nx-compare-config footer .nx-tool-field { grid-template-columns: auto minmax(155px,226px); align-items: center; }
+.nx-tool-search {
+  margin-left: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--nx-line);
+  border-radius: 7px;
+  padding: 0 10px;
+  gap: 7px;
+  min-width: 0;
+}
+.nx-tool-search input {
+  width: clamp(136px,16vw,245px);
+  height: 32px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  font-size: 13px;
+  color: var(--text);
+  background: transparent;
+}
+.nx-tool-search svg { flex: none; color: var(--muted); font-size: 16px; }
+.nx-tool-results, .nx-routine {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.nx-tool-page > :is(.nx-tool-results, .nx-routine) { flex: 1; min-height: 226px; }
+.nx-tool-results > header, .nx-routine > header {
+  flex: none;
+  min-height: 56px;
+  padding: 10px var(--tool-gap);
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.nx-tool-results > header > strong, .nx-routine > header > strong { font-size: 15px; font-weight: 620; overflow-wrap: anywhere; }
+.nx-tool-results > header > span, .nx-routine > header span { font-size: 12px; color: var(--muted); }
+.nx-tool-table { overflow: auto; min-height: 0; }
+.nx-tool-pages {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.nx-tool-pages button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.nx-tool-pages button:enabled:hover { color: var(--primary); background: var(--primary-surface); }
+.nx-tool-table table { width: 100%; table-layout: fixed; border-spacing: 0; }
+.nx-tool-table th, .nx-tool-table td {
+  height: 42px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx-tool-table th {
+  height: 36px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--nx-header);
+  font-size: 12px;
+  font-weight: 600;
+}
+.nx-tool-table tr:last-child td { border-bottom: 0; }
+.nx-tool-table tbody tr:hover { background: var(--bg-app); }
+.nx-tool-table .nx-status-column { width: 115px; }
+.nx-tool-table .nx-action-column { width: 150px; }
+.nx-tool-tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: color-mix(in srgb,currentColor 10%,transparent);
+  font-weight: 550;
+}
+.nx-tool-tag[data-tone="primary"] { color: var(--primary); }
+.nx-tool-tag[data-tone="muted"] { color: var(--muted); }
+.nx-tool-tag[data-tone="success"] { color: var(--tool-success); }
+.nx-tool-tag[data-tone="danger"] { color: var(--tool-danger); }
+.nx-tool-tag[data-tone="warning"] { color: var(--tool-warning); }
+.nx-tool-expand { display: flex; align-items: center; width: 100%; gap: 8px; cursor: pointer; padding: 0; border: 0; background: transparent; text-align: left; }
+.nx-tool-expand svg { flex: none; color: var(--primary); }
+.nx-tool-expand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-tool-expand[aria-expanded="true"] svg { transform: rotate(90deg); }
+.nx-compare-detail { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--tool-gap); padding: 10px 0; }
+.nx-compare-detail pre { font: 13px/1.6 var(--font-mono); margin: 6px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; }
+.nx-er-canvas {
+  display: grid;
+  flex: 1;
+  overflow: auto;
+  padding: var(--tool-gap);
+  gap: var(--tool-gap);
+  align-items: start;
+  align-content: start;
+  grid-template-columns: repeat(auto-fill,minmax(min(275px,100%),1fr));
+  background: radial-gradient(circle,var(--nx-line) .8px,transparent 1px) 0 0 / 16px 16px var(--bg-app);
+}
+.nx-er-canvas article {
+  border: 1px solid var(--nx-line);
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
+}
+.nx-er-canvas article > header, .nx-routine > header strong { display: flex; gap: 9px; align-items: center; }
+.nx-er-canvas article > header { padding: 12px 14px; background: var(--primary-surface); font-weight: 600; }
+.nx-er-canvas article > header svg, .nx-routine > header svg { flex: none; font-size: 19px; color: var(--primary); }
+.nx-er-canvas article > div { display: grid; grid-template-columns: 21px 1fr minmax(0,auto); gap: 7px; align-items: center; padding: 9px 12px; border-top: 1px solid var(--border); }
+.nx-er-canvas article > div strong { font-weight: 500; }
+.nx-er-canvas article > div span { color: var(--tool-warning); font-size: 11px; font-weight: 600; }
+.nx-er-canvas article > footer { border-top: 1px dashed var(--border); padding: 9px 12px; color: var(--primary); }
+.nx-routine > header { justify-content: space-between; min-height: 46px; }
+.nx-routine-editor { position: relative; flex: 1; min-height: 100px; }
+.nx-routine > footer { padding: 10px 14px; border-top: 1px solid var(--border); overflow: auto; max-height: 36%; }
+
+@container toolbox (max-width: 760px) {
+  .nx-compare-row, .nx-tool-toolbar, .nx-tool-toolbar:has(.nx-tool-field:nth-child(3)) { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-flow: row; }
+  .nx-compare-row .nx-db-title { grid-column: 1/-1; }
+  .nx-compare-row .nx-tool-field-error { grid-row: auto; }
+  .nx-tool-table table { min-width: 565px; }
+  .nx-tool-toolbar .nx-tool-primary { justify-self: end; grid-column: 1/-1; }
+}
+

@@ -1,0 +1,484 @@
+.np-settings {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg-app);
+  color: var(--nx-ink);
+  font-size: var(--nx-type);
+}
+.np-settings aside {
+  width: clamp(202px, 19vw, 260px);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elevated);
+  border-right: 1px solid var(--nx-line);
+  padding: 22px 12px 0;
+}
+.np-settings :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.np-settings :is(button, select) {
+  cursor: pointer;
+}
+.np-settings button {
+  color: inherit;
+  background: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 7px;
+}
+.np-settings button:hover {
+  background: var(--bg-surface);
+  color: var(--primary);
+}
+.np-settings button svg,
+.np-settings h1 svg,
+.np-search svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.np-settings h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  padding-inline: 10px;
+}
+.np-settings h1 svg {
+  width: 25px;
+  height: 25px;
+  color: var(--primary);
+}
+.np-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--nx-line);
+  border-radius: 8px;
+  height: 36px;
+  margin: 18px 3px 6px;
+  padding-inline: 10px;
+  background: var(--bg-app);
+  color: var(--muted);
+  flex: none;
+}
+.np-search input {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: none;
+  padding: 0;
+}
+.np-search button {
+  padding: 0;
+}
+.np-settings nav {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  padding-bottom: 16px;
+}
+.np-settings nav h3 {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 17px 12px 7px;
+  font-weight: 560;
+}
+.np-settings nav button {
+  width: 100%;
+  justify-content: start;
+  padding: 0 12px;
+  gap: 11px;
+  height: clamp(32px, 4.7vh, 42px);
+  margin-bottom: 2px;
+  color: var(--text-secondary);
+}
+.np-settings nav button[aria-current] {
+  background: var(--primary-surface);
+  color: var(--primary);
+  font-weight: 630;
+}
+.np-scroll {
+  flex: 1;
+  overflow: auto;
+  min-width: 0;
+  padding: clamp(20px, 3.2vw, 54px);
+  container: preferences / inline-size;
+}
+.np-body {
+  max-width: 940px;
+  margin: auto;
+  padding-bottom: 32px;
+}
+.np-body > header,
+.np-heading,
+.np-row,
+.np-text,
+.np-choices,
+.np-about {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.np-body > header {
+  justify-content: space-between;
+  min-height: 36px;
+}
+.np-body h2 {
+  font-size: clamp(21px, 2vw, 26px);
+  font-weight: 660;
+}
+.np-settings .np-reset {
+  color: var(--muted);
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.np-group {
+  margin-top: 25px;
+}
+.np-heading {
+  margin: 0 0 10px 2px;
+}
+.np-heading h3 {
+  font-size: 14px;
+  font-weight: 610;
+  color: var(--text-secondary);
+}
+.np-heading button {
+  color: var(--primary);
+  padding: 0;
+}
+.np-heading select {
+  margin-left: auto;
+}
+.np-card,
+.np-about {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+  padding-inline: 20px;
+}
+.np-row {
+  min-height: 63px;
+  padding: 13px 0;
+  flex-wrap: wrap;
+}
+.np-row + .np-row {
+  border-top: 1px solid var(--border);
+}
+.np-label {
+  flex: 1;
+  min-width: 140px;
+  margin-right: auto;
+}
+.np-label strong {
+  font-weight: 550;
+}
+.np-label small,
+.np-foot,
+.np-status,
+.np-about p {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.np-label small {
+  display: block;
+  margin-top: 4px;
+}
+.np-label em {
+  display: inline-block;
+  margin-left: 7px;
+  color: var(--primary);
+  font-size: 11px;
+  background: var(--primary-surface);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-style: normal;
+}
+.np-body .np-foot,
+.np-body .np-error {
+  margin-top: 18px;
+}
+.np-text {
+  color: var(--muted);
+  gap: 8px;
+}
+.np-settings :is(select, .np-text input, .np-button, .np-key) {
+  height: 34px;
+  border: 1px solid var(--nx-line);
+  border-radius: 7px;
+  padding: 0 11px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.np-settings select {
+  min-width: 152px;
+  max-width: 230px;
+}
+.np-settings :is(.np-text input, select):focus,
+.np-search:focus-within {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-surface);
+}
+.np-text input[type='number'] {
+  width: 106px;
+  font-variant-numeric: tabular-nums;
+}
+.np-text input[type='text'] {
+  width: 210px;
+}
+.np-settings .np-switch {
+  width: 38px;
+  height: 22px;
+  padding: 3px;
+  background: var(--text-subtle);
+  border-radius: 15px;
+  justify-content: flex-start;
+}
+.np-settings .np-switch span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s;
+}
+.np-settings .np-switch[aria-checked='true'] {
+  background: var(--nx-action);
+}
+.np-switch[aria-checked='true'] span {
+  transform: translateX(16px);
+}
+.np-settings .np-key {
+  background: var(--bg-surface);
+  min-width: 84px;
+  font-family: var(--font-mono);
+}
+.np-settings .np-key[data-recording='true'] {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.np-settings .np-button.danger,
+.np-error {
+  color: var(--danger);
+}
+.np-body pre {
+  margin: 0;
+  width: 100%;
+  padding: 16px;
+  background: var(--bg-app);
+  border-radius: 8px;
+  font: 12px/1.6 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.np-about {
+  padding: 22px;
+  margin-top: 20px;
+  gap: 16px;
+}
+.np-about img {
+  width: 54px;
+}
+.np-about strong {
+  font-size: 22px;
+}
+.np-empty {
+  padding: 72px 0;
+  color: var(--muted);
+  text-align: center;
+}
+.np-choices button {
+  padding: 0;
+  font-size: 12px;
+}
+.np-choices button[aria-pressed='true'] {
+  color: var(--primary);
+  font-weight: 600;
+}
+.np-choices.theme {
+  flex-wrap: wrap;
+}
+.np-choices.theme button {
+  flex-direction: column;
+}
+.np-choices.theme i {
+  width: 114px;
+  height: 68px;
+  border: 2px solid var(--nx-line);
+  border-radius: 8px;
+  position: relative;
+  background: linear-gradient(90deg, var(--nx-action) 12%, #e4ebf8 12% 36%, #f9fbff 36%);
+}
+.np-choices.theme i::before {
+  content: '';
+  position: absolute;
+  left: 43%;
+  top: 17px;
+  right: 9%;
+  height: 5px;
+  background: #bbcae3;
+  box-shadow:
+    0 11px #cbd6ee,
+    0 22px #cbd6ee;
+  border-radius: 2px;
+}
+.np-choices.theme [data-choice='classic'] i {
+  background: linear-gradient(90deg, #1d40ab 12%, #293856 12% 36%, #142036 36%);
+}
+.np-choices.theme [data-choice='system'] i {
+  background: linear-gradient(120deg, #345aec 14%, #dfeaff 14% 50%, #192744 50%);
+}
+.np-choices.theme [aria-pressed='true'] i {
+  border-color: var(--primary);
+}
+.np-choices.theme svg {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  color: white;
+  background: var(--nx-action);
+  padding: 3px;
+  border-radius: 50%;
+}
+.np-choices.accent i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #2149e0;
+  color: white;
+}
+.np-choices.accent [data-choice='teal'] i {
+  background: #007d77;
+}
+.np-choices.accent [data-choice='violet'] i {
+  background: #7742bf;
+}
+.np-choices.accent [data-choice='indigo'] i {
+  background: #4947ba;
+}
+@container preferences (max-width:610px) {
+  .np-theme .np-label {
+    flex-basis: 100%;
+  }
+  .np-card {
+    padding-inline: 14px;
+  }
+  .np-choices.theme i {
+    width: 94px;
+  }
+}
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+:root[data-accent]:not([data-accent='blue']) {
+  --nx-action: var(--pref-accent);
+  --nx-action-hover: color-mix(in srgb, var(--pref-accent) 85%, black);
+  --primary: var(--pref-accent);
+  --primary-light: var(--primary);
+  --primary-surface: color-mix(in srgb, var(--primary) 14%, var(--bg-elevated));
+  --primary-border: color-mix(in srgb, var(--primary) 34%, var(--bg-elevated));
+  --nx-rail: linear-gradient(160deg, var(--nx-action), var(--nx-action-hover));
+}
+:root[data-theme='classic'][data-accent]:not([data-accent='blue']) {
+  --primary: color-mix(in srgb, var(--pref-accent) 46%, white);
+}
+.app {
+  --nx-type: var(--pref-ui-size, 14px);
+}
+.app .nx-rail button > svg {
+  width: var(--pref-nav-size);
+  height: var(--pref-nav-size);
+}
+
+.np-drafts {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.np-drafts > button {
+  min-width: 0;
+  padding: 9px;
+  justify-content: space-between;
+}
+.np-drafts code {
+  color: var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.np-drafts small {
+  flex: none;
+}
+.np-drafts .np-button {
+  justify-self: end;
+}
+.app .table-data-grid[data-numbers='false'] .sticky-col-index {
+  display: none;
+}
+.app .table-data-grid[data-numbers='false'] .sticky-col-first {
+  left: 0;
+}
+.app .table-data-grid[data-striped='true'] tbody tr.np-even:not(.selected, .editing, :hover) {
+  --row-bg: var(--bg-surface);
+}
+.app .table-data-grid td:not(.editing-cell) {
+  font-size: var(--grid-size);
+  line-height: calc(var(--grid-height) - 1px);
+}
+.app .table-data-grid tbody td {
+  height: var(--grid-height);
+}
+.np-column-meta {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.sql-editor-cm6 .cm-editor {
+  font-size: var(--np-editor-size);
+}
+.sql-editor-cm6 .cm-editor .cm-scroller {
+  font-family: var(--np-editor-font);
+}
+.md-workbench :is(.CodeMirror, .markdown-body) {
+  font-family: var(--np-doc-font);
+}
+
+.np-settings .np-inherit {
+  color: var(--muted);
+  padding: 3px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.np-settings .np-inherit svg {
+  width: 14px;
+  height: 14px;
+}
+.np-settings :is(button, select):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.np-settings .np-text input:invalid {
+  border-color: var(--danger);
+}

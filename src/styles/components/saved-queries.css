@@ -1,0 +1,88 @@
+.app .connections-panel .tree-row.nx-saved-query[aria-current='page'] {
+  color: var(--primary);
+  background: var(--bg-selected);
+  border-radius: 7px;
+  font-weight: 560;
+}
+.app .connections-panel .tree-row.nx-new-query,
+.app .connections-panel .tree-row:is(.nx-new-query, .nx-saved-query) > svg:first-child {
+  color: var(--primary);
+}
+.app .connections-panel .tree-row.nx-saved-query .tree-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app .query-toolbar .nx-save-query {
+  flex-shrink: 0;
+}
+.nx-query-save {
+  z-index: 5100;
+  background: rgb(8 20 48 / 38%);
+}
+.nx-query-save .save-query-dialog {
+  max-height: 100%;
+  overflow: auto;
+  background: var(--bg-elevated);
+}
+.nx-query-save .save-query-dialog-body {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 6px;
+}
+.nx-query-save .save-query-dialog-body :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  font: inherit;
+  font-weight: 430;
+  background: var(--bg-app);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.nx-query-save .save-query-dialog-body :is(input, select):focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-surface);
+}
+.nx-query-save code {
+  font: 12px/1.6 var(--font-mono);
+  background: var(--bg-app);
+  color: var(--text-secondary);
+  padding: 10px 12px;
+  border-radius: 7px;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.nx-query-destination {
+  overflow-wrap: anywhere;
+  font-weight: 440;
+  color: var(--text);
+}
+.nx-query-save .save-query-dialog-error {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+.nx-query-save .nx-query-discard {
+  margin-right: auto;
+  color: var(--danger);
+  border-color: transparent;
+  background: transparent;
+}
+.nx-query-save .nx-query-discard:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.nx-query-save .save-query-dialog > footer button {
+  min-width: 76px;
+  padding-inline: 13px;
+}

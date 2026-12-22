@@ -1,0 +1,83 @@
+.nx-grid-export {
+  width: min(454px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  background: var(--bg-elevated);
+  color: var(--text);
+  border: 1px solid var(--nx-line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+}
+.nx-grid-export > header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.nx-grid-export h2 { margin: 0; color: var(--nx-ink); font-size: 17px; font-weight: 630; }
+.nx-grid-export header > svg { width: 23px; height: 23px; color: var(--primary); }
+.nx-grid-export-body, .nx-grid-export-body label { display: grid; grid-template-columns: minmax(0, 1fr); }
+.nx-grid-export-body { padding: 20px 22px 24px; gap: 18px; font-weight: 550; }
+.nx-grid-export-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 12px;
+  background: var(--bg-surface);
+  border-radius: 8px;
+}
+.nx-grid-export-summary strong { overflow-wrap: anywhere; }
+.nx-grid-export-summary span { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 450; }
+.nx-grid-export-body small { font-size: 12px; color: var(--text-secondary); }
+.nx-grid-export-body [role="alert"] { color: var(--danger); overflow-wrap: anywhere; }
+.nx-grid-export fieldset { display: flex; gap: 10px; margin: 0; min-width: 0; border: 0; padding: 0; }
+.nx-grid-export legend { padding: 0; margin-bottom: 8px; }
+.nx-grid-export :is(fieldset,footer) button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--nx-line);
+  border-radius: 8px;
+  height: 36px;
+  cursor: pointer;
+}
+.nx-grid-export button:disabled { opacity: .52; cursor: not-allowed; }
+.nx-grid-export fieldset button { height: 48px; flex: 1; justify-content: flex-start; }
+.nx-grid-export fieldset svg:first-child { font-size: 22px; }
+.nx-grid-export fieldset svg:last-child:not(:first-child) { font-size: 16px; margin-left: auto; }
+.nx-grid-export fieldset button:hover:enabled, .nx-grid-export footer button:hover:enabled { background: var(--bg-hover); }
+.nx-grid-export fieldset button[aria-pressed="true"] { background: var(--primary-surface); border-color: var(--primary); color: var(--primary); }
+.nx-grid-export-body label { gap: 8px; }
+.nx-grid-export-name {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--nx-line);
+  padding-right: 12px;
+  border-radius: 7px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.nx-grid-export-name:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-surface); }
+.nx-grid-export-name input {
+  border: none;
+  outline: none;
+  padding: 0 12px;
+  flex: 1;
+  height: 36px;
+  min-width: 0;
+  background: transparent;
+  color: var(--text);
+}
+.nx-grid-export footer { padding: 14px 22px; display: flex; justify-content: end; gap: 10px; border-top: 1px solid var(--border); }
+.nx-grid-export footer button.primary { background: var(--nx-action); border-color: transparent; color: white; }
+.nx-grid-export footer button.primary:hover:enabled { background: var(--nx-action-hover); }
+.nx-grid-export footer svg { font-size: 17px; }
+

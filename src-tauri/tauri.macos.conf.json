@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "targets": ["app", "dmg"],
+    "category": "DeveloperTool",
+    "shortDescription": "Nexora 数据库与远程连接工作台",
+    "macOS": { "minimumSystemVersion": "12.0", "signingIdentity": "-" }
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Nexora",
+        "width": 1180,
+        "height": 760,
+        "minWidth": 900,
+        "minHeight": 600,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
+      }
+    ]
+  }
+}

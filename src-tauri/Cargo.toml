@@ -1,0 +1,68 @@
+[package]
+name = "nexora"
+version = "0.1.0"
+description = "Nexora desktop workspace"
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "nexora_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+ironrdp-client = { version = "=0.2.0", features = ["rustls", "clipboard", "rdpdr", "sound", "gateway"] }
+ironrdp-pdu = "0.11"
+ironrdp-input = "0.9"
+ironrdp-rdpdr-native = "0.9.1"
+ironrdp-cliprdr-native = "0.9"
+ironrdp-tls = { version = "0.3", features = ["rustls"] }
+ironrdp-cliprdr = "0.9"
+rustls = {version="0.23",default-features=false,features= ["aws_lc_rs"] }
+
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+rusqlite = { version = "0.34", features = ["bundled"] }
+tempfile = "3"
+uuid = { version = "1", features = ["v4"] }
+chrono = "0.4"
+mysql = { version = "26", features = ["native-tls"] }
+postgres = "0.19"
+postgres-native-tls = "0.5"
+native-tls = "0.2"
+ssh2 = "0.9"
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
+rfd = "0.15"
+csv = "1"
+base64 = "0.22"
+encoding_rs = "0.8"
+dirs = "6"
+regex = "1"
+duckdb = { version = "1.4", features = ["bundled"] }
+semver = "1"
+openssl = "0.10"
+calamine = { version = "0.31", features = ["dates"] }
+rust_xlsxwriter = "0.90"
+reqwest = { version = "0.12", features = ["blocking", "json", "native-tls"] }
+redis = { version = "0.32", features = ["tls-native-tls"] }
+mongodb = { version = "3.3", features = ["sync"] }
+tiberius = { version = "0.12", default-features = false, features = ["tds73", "native-tls", "chrono"] }
+tokio = { version = "1", features = ["rt-multi-thread", "time", "net", "macros", "sync"] }
+tokio-util = { version = "0.7", features = ["compat"] }
+
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 16
+lto = "thin"
+opt-level = 2
+panic = "abort"
+strip = true

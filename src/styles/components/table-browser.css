@@ -1,0 +1,668 @@
+/* Both data views share the sticky index, resize handles and virtual spacers. */
+.ng-grid {
+  min-width: 0;
+  overflow-anchor: none;
+}
+.ng-grid .nq-row-index {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--nx-header);
+}
+.ng-grid thead th {
+  z-index: 3;
+  user-select: none;
+}
+.ng-grid th.fixed {
+  z-index: 4;
+}
+.ng-grid th.nq-row-index {
+  z-index: 5;
+}
+.ng-grid .fixed {
+  left: var(--ng-index);
+}
+.ng-grid tbody td {
+  height: var(--ng-height);
+}
+.ng-grid .ng-key {
+  color: var(--warning);
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.ng-grid .ng-meta {
+  display: block;
+  font: 11px/16px var(--font-mono);
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.ng-grid th:has(.ng-meta) {
+  height: 48px;
+}
+.ng-grid th[aria-sort]:not([aria-sort='none']) {
+  color: var(--primary);
+}
+.ng-grid .nq-resize {
+  touch-action: none;
+}
+.ng-grid .nq-row-index input {
+  flex-shrink: 0;
+}
+
+.nt-workspace {
+  background: var(--bg-elevated);
+}
+.nt-top,
+.nt-actions,
+.nt-notice,
+.nt-sort,
+.nt-footer,
+.nt-detail-heading,
+.nt-sort > div,
+.nt-footer nav,
+.nt-search {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 5px;
+}
+.nt-top,
+.nt-actions,
+.nt-notice,
+.nt-sort,
+.nt-footer {
+  flex: none;
+  flex-wrap: wrap;
+  padding: 6px var(--nx-gutter);
+}
+.nt-top {
+  padding-block: 7px 3px;
+  gap: 6px;
+}
+.nt-top .nx-location {
+  max-width: min(54%, 760px);
+  margin-right: 6px;
+}
+.nt-top .nx-location span {
+  color: var(--text-secondary);
+}
+.nt-top .nx-location strong {
+  flex-shrink: 0;
+  max-width: 52%;
+}
+.nt-access {
+  font-size: 11px;
+  color: var(--text-secondary);
+  border: 1px solid var(--nx-line);
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+.nt-access:empty {
+  display: none;
+}
+.nt-top .nt-production {
+  color: var(--danger);
+  border-color: currentColor;
+}
+.nt-actions {
+  gap: 4px;
+  padding-bottom: 8px;
+}
+.nt-actions button,
+.nt-top button {
+  font-weight: 550;
+  min-height: 30px;
+}
+.nt-actions button.nq-primary {
+  padding-inline: 12px;
+}
+.nt-actions > i {
+  height: 16px;
+  width: 1px;
+  background: var(--nx-line);
+  margin-inline: 3px;
+}
+.nt-search {
+  margin-left: auto;
+  gap: 0;
+  border: 1px solid var(--nx-line);
+  border-radius: 7px;
+  background: var(--bg-app);
+}
+.nt-search:focus-within {
+  border-color: var(--primary);
+}
+.nt-search :is(select, button, input[type='search']) {
+  min-height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.nt-search select {
+  max-width: 102px;
+  border-right: 1px solid var(--nx-line);
+  text-overflow: ellipsis;
+}
+.nt-search input {
+  flex: auto;
+  width: clamp(108px, 10cqw, 220px);
+}
+.nt-search button {
+  border-radius: 0 6px 6px 0;
+}
+.nt-sort,
+.nt-notice,
+.nt-workspace .nx-table-summary {
+  padding: 6px var(--nx-gutter);
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  gap: 8px;
+}
+.nt-notice {
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.nt-notice strong,
+.nt-notice button {
+  color: var(--primary);
+}
+.nt-error,
+.nt-error button {
+  color: var(--danger);
+}
+.nt-error span {
+  max-height: 65px;
+  overflow: auto;
+  flex: 1;
+  user-select: text;
+}
+.nt-sort {
+  max-height: 22vh;
+  overflow: auto;
+}
+.nt-sort select {
+  max-width: min(36cqw, 250px);
+}
+.nt-workspace .table-data-filter {
+  grid-template-columns: minmax(0, 1fr);
+}
+.nt-workspace .table-data-filter-row:has(.filter-row-remove) {
+  grid-template-columns: 88px minmax(108px, 1fr) 138px minmax(135px, 1.6fr) 30px;
+}
+.nt-workspace .table-data-filter-row {
+  max-width: 980px;
+}
+.nt-workspace .nx-filter-controls {
+  flex-direction: row;
+  align-items: center;
+}
+.nt-workspace .table-data-filter-actions select {
+  color: var(--text);
+  border: 1px solid var(--nx-line);
+  border-radius: 6px;
+  padding: 5px;
+  font: inherit;
+  background: var(--bg-elevated);
+  max-width: 165px;
+  height: 30px;
+}
+.nt-body,
+.nt-data {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+.nt-body {
+  border-top: 1px solid var(--nx-line);
+}
+.nt-data .ng-grid {
+  background: var(--bg-app);
+  outline: 0;
+}
+.nt-data .ng-grid table {
+  font-size: var(--nt-font);
+}
+.nt-data .ng-grid td {
+  cursor: cell;
+  user-select: none;
+}
+.nt-data .ng-grid td.nq-row-index {
+  cursor: pointer;
+}
+.nt-data .ng-grid td small.nt-required {
+  color: var(--danger);
+  font-style: normal;
+}
+.nt-data .ng-grid td.nt-center {
+  text-align: center;
+}
+.nt-data.striped tbody tr[data-index]:nth-child(odd) td {
+  background: color-mix(in srgb, var(--bg-surface) 52%, var(--bg-elevated));
+}
+.nt-data .ng-grid tbody tr:hover td {
+  background: var(--bg-hover);
+}
+.nt-data .ng-grid tr.chosen td,
+.nt-data .ng-grid tbody td.nt-selected {
+  background: var(--bg-selected);
+}
+.nt-data .ng-grid tr.added td {
+  background: color-mix(in srgb, var(--success) 12%, var(--bg-elevated));
+}
+.nt-data .ng-grid tr.deleted td {
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg-elevated));
+  color: var(--danger);
+}
+.nt-data .ng-grid tr.changed:not(.chosen) td:not(.nt-dirty, .nt-selected, .nq-row-index) {
+  background: var(--bg-elevated);
+}
+.nt-data .ng-grid tr.changed .nq-row-index {
+  box-shadow: inset 3px 0 var(--primary);
+}
+.nt-data .ng-grid td.nt-dirty {
+  background-image: linear-gradient(225deg, var(--primary) 6px, transparent 6px);
+  color: var(--primary);
+  font-weight: 600;
+}
+.nt-data .ng-grid td.nt-current {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.nt-data .ng-grid td.nt-editing {
+  padding: 0;
+}
+.nt-data .ng-grid input.nt-edit {
+  width: 100%;
+  height: calc(var(--ng-height) - 2px);
+  min-height: 0;
+  border-radius: 0;
+  font: inherit;
+  user-select: text;
+}
+.nt-workspace mark {
+  background: color-mix(in srgb, var(--warning) 36%, transparent);
+  color: inherit;
+  border-radius: 2px;
+}
+.nt-workspace :is(button.nt-large, button.nt-ref) {
+  max-width: 100%;
+  padding: 0;
+  min-height: 0;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  color: var(--primary);
+}
+.nt-workspace button.nt-ref {
+  margin-left: 4px;
+}
+.nt-details {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  max-width: 65%;
+  min-width: 0;
+  gap: 8px;
+  padding: 10px 12px;
+  border-left: 1px solid var(--nx-line);
+  background: var(--bg-elevated);
+}
+.nt-details.full {
+  max-width: none;
+  border: 0;
+}
+.nt-splitter {
+  position: absolute;
+  inset: 0 auto 0 -4px;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.nt-splitter:hover {
+  background: var(--primary-surface);
+}
+.nt-detail-heading button {
+  padding: 3px 5px;
+}
+.nt-detail-heading strong {
+  font-size: 13px;
+}
+.nt-detail-fields {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+.nt-detail-fields > div {
+  min-width: 0;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--border);
+}
+.nt-detail-fields button:first-child {
+  font: 600 12px var(--font-mono);
+  color: var(--primary);
+  display: block;
+  text-overflow: ellipsis;
+  max-width: 55%;
+  overflow: hidden;
+}
+.nt-detail-fields small {
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.nt-detail-value {
+  background: var(--bg-app);
+  border-radius: 5px;
+  padding: 7px;
+  font: var(--nx-type)/1.5 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 200px;
+  overflow: auto;
+  user-select: text;
+}
+.nt-details.full .nt-detail-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  column-gap: 24px;
+  align-content: start;
+}
+.nt-footer {
+  border-top: 1px solid var(--nx-line);
+  gap: 9px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.nt-footer strong {
+  color: var(--text);
+}
+.nt-footer nav {
+  margin-left: 2px;
+  gap: 4px;
+}
+.nt-footer nav button {
+  width: 28px;
+  padding: 0;
+  border-color: var(--nx-line);
+}
+.nt-footer nav input {
+  width: 56px;
+  text-align: center;
+}
+.nt-footer .nt-stats {
+  flex: 1;
+  text-align: center;
+  color: var(--primary);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.nt-dialog:has(.nt-diff) {
+  width: min(840px, 94vw);
+}
+.nt-dialog section small {
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+.nt-dialog section textarea {
+  resize: vertical;
+  font-family: var(--font-mono);
+}
+.nt-dialog pre {
+  max-height: 28vh;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.nt-dialog .nt-diff {
+  max-height: 36vh;
+  overflow: auto;
+  border: 1px solid var(--nx-line);
+  border-radius: 6px;
+  user-select: text;
+}
+.nt-diff table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.nt-diff th,
+.nt-diff td {
+  padding: 7px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  vertical-align: top;
+}
+.nt-diff th {
+  position: sticky;
+  top: 0;
+  background: var(--nx-header);
+}
+.nt-diff td:last-child {
+  color: var(--primary);
+}
+@container data-pane (max-width:1150px) {
+  .nt-actions {
+    gap: 2px;
+  }
+  .nt-actions > button {
+    padding-inline: 6px;
+  }
+  .nt-search select {
+    max-width: 94px;
+  }
+  .nt-footer {
+    gap: 5px;
+  }
+}
+@container data-pane (max-width:1040px) {
+  .nt-actions > button:not(.nq-primary) span {
+    display: none;
+  }
+  .nt-actions > button {
+    padding-inline: 8px;
+  }
+  .nt-footer .nt-stats:not(:empty) {
+    order: 5;
+    flex-basis: 100%;
+    text-align: left;
+  }
+  .nt-footer select[aria-label='每页数量'] {
+    margin-left: auto;
+  }
+}
+@container data-pane (max-width:780px) {
+  .nt-search {
+    flex-basis: 100%;
+    margin-top: 3px;
+  }
+  .nt-top .nx-location {
+    max-width: 100%;
+    flex: 1 1 45%;
+  }
+  .nt-top button {
+    padding-inline: 4px;
+  }
+  .nt-footer nav {
+    margin-left: auto;
+  }
+  .nt-details:not(.full) {
+    position: absolute;
+    inset: 0 0 0 auto;
+    max-width: 100%;
+    z-index: 7;
+    box-shadow: var(--shadow-lg);
+  }
+}
+@container data-pane (max-width:600px) {
+  .nt-workspace .table-data-filter-row:has(.filter-row-remove) {
+    grid-template-columns: 82px minmax(0, 1fr) minmax(0, 1fr) 30px;
+    grid-auto-flow: row;
+  }
+  .nt-workspace .table-data-filter-row:has(.filter-row-remove) :is(input, .nx-filter-unary) {
+    grid-column: 1 / -2;
+  }
+  .nt-workspace .table-data-filter-row .filter-row-remove {
+    grid-row: 1 / 3;
+    grid-column: 4;
+  }
+  .nt-top .nx-location {
+    flex-basis: 100%;
+  }
+  .nt-top .nq-spacer {
+    display: none;
+  }
+}
+
+/* Table cell date and time editor */
+.nt-dialog:has(.nt-temporal) {
+  max-height: 95vh;
+}
+.nt-temporal > div:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.nt-temporal > div:first-child select {
+  grid-area: 1 / 2 / 3 / 3;
+}
+.nt-dialog .nt-temporal > div:first-child small {
+  font-size: 12px;
+}
+.nt-picker {
+  display: grid;
+  gap: 18px;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.nt-picker.with-days {
+  grid-template-columns: 1.3fr 1fr;
+}
+.nt-month, .nt-shortcuts, .nt-picker-controls label span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nt-month {
+  justify-content: space-between;
+  font-size: 14px;
+}
+.nt-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+.nt-days span, .nt-clock span {
+  color: var(--text-secondary);
+  line-height: 24px;
+  font-size: 11px;
+}
+.nt-dialog .nt-days button {
+  height: 32px;
+  padding: 0;
+  color: var(--text);
+  font-size: 13px;
+  border-radius: 8px;
+}
+.nt-dialog .nt-days button.adjacent {
+  color: var(--text-secondary);
+  opacity: .55;
+}
+.nt-dialog .nt-days button[aria-current] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.nt-dialog .nt-days button[aria-pressed='true'],
+.nt-dialog .nt-days button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--nx-action);
+  color: white;
+  opacity: 1;
+}
+.nt-picker-controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+}
+.nt-dialog .nt-picker-controls label {
+  flex-direction: column;
+  align-items: stretch;
+  font-weight: 600;
+}
+.nt-dialog .nt-picker-controls input[type='text'] {
+  min-height: 36px;
+  font: 13px var(--font-mono);
+}
+.nt-clock {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.nt-clock > div {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.nt-clock strong {
+  font-size: 22px;
+  margin-top: 4px;
+}
+.nt-dialog .nt-shortcuts button {
+  flex: 1;
+  background: var(--primary-surface);
+  color: var(--primary);
+}
+@media (max-width: 560px) {
+  .nt-picker.with-days {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nt-progress, .nt-text-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nt-progress progress {
+  flex: 1;
+  min-width: 50px;
+  height: 8px;
+  accent-color: var(--primary);
+}
+.nt-dialog:has(.nt-long-text) {
+  width: min(840px, 94vw);
+  max-height: 94vh;
+}
+.nt-text-actions strong {
+  overflow-wrap: anywhere;
+}
+.nt-text-actions > :last-child {
+  margin-left: auto;
+}
+.nt-dialog .nt-long-text textarea {
+  height: clamp(130px, 45vh, 540px);
+  padding: 12px;
+  line-height: 1.65;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

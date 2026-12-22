@@ -1,0 +1,117 @@
+.nx-explorer-head {
+  container: explorer-actions / inline-size;
+}
+.nx-explorer-head strong {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx-explorer-head .nx-manage-groups {
+  width: auto;
+  padding-inline: 7px;
+  gap: 5px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 550;
+  background: var(--primary-surface);
+}
+.nx-explorer-head .nx-manage-groups svg {
+  width: 17px;
+  height: 17px;
+}
+@container explorer-actions (max-width: 242px) {
+  .nx-manage-groups span {
+    display: none;
+  }
+}
+@container explorer-actions (max-width: 310px) {
+  :lang(en) .nx-manage-groups span {
+    display: none;
+  }
+}
+.nx-connection-groups {
+  min-height: 0;
+  overflow: auto;
+}
+.nx-connection-groups th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.nx-connection-groups th:nth-child(2) {
+  width: 15%;
+}
+.nx-connection-groups th:last-child {
+  width: 47%;
+}
+.nx-connection-groups .group-manager-row-actions {
+  flex-wrap: wrap;
+}
+.nx-connection-groups .group-manager-row-actions button:hover:not(:disabled, .group-manager-danger) {
+  color: var(--primary);
+  border-color: var(--primary-border);
+  background: var(--primary-surface);
+}
+.nx-members-help,
+.nx-members-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.nx-members-count {
+  margin-right: auto;
+  align-self: center;
+}
+.nx-members-list {
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.nx-members-list label {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 100px minmax(0, 32%);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text);
+}
+.nx-members-list label + label {
+  border-top: 1px solid var(--border);
+}
+.nx-members-list label:hover {
+  background: var(--bg-hover);
+}
+.nx-members-list label:has(:checked) {
+  background: var(--primary-surface);
+}
+.nx-members-list label :is(span, small) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nx-members-list label span:last-child,
+.nx-members-list small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.nx-members-list label span:last-child {
+  text-align: right;
+}
+.nx-members-list input[type='checkbox'] {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.nx-members-list .group-manager-empty {
+  text-align: center;
+  padding: 18px;
+  color: var(--muted);
+}

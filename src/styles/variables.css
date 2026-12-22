@@ -1,0 +1,148 @@
+:root, :root[data-theme='light'] {
+  color-scheme: light;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --primary-rgb: 40, 76, 223;
+  --nx-action: #2149e0;
+  --nx-action-hover: #1539c1;
+  --nx-ink: #0e1b38;
+  --nx-line: #cdd8e9;
+  --nx-rail: linear-gradient(164deg,#214bdb,#123ac8 72%,#1034bc);
+  --nx-tree: linear-gradient(165deg,#f1f6ff,#e6f0ff);
+  --nx-selected: #ccdeff;
+  --nx-header: #edf2f9;
+  --nx-mint: #89f6df;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1e293b;
+  font-synthesis: none;
+
+  --bg-app: #f8faff;
+  --context-menu-bg: #ffffff;
+  --bg-base: transparent;
+  --bg-surface: #f3f6fb;
+  --bg-elevated: #ffffff;
+  --bg-hover: #dce4ef;
+  --bg-active: #d4e3fc;
+  --bg-selected: #dce9ff;
+
+  --primary: #284cdf;
+  --primary-hover: #1739bd;
+  --primary-light: #315df0;
+  --primary-surface: #dce9ff;
+  --primary-border: #b3ccff;
+
+  --brand-start: #315df0;
+  --brand-end: #234be3;
+
+  --text: #131d36;
+  --text-secondary: #38435b;
+  --muted: #64748b;
+  --text-subtle: #94a3b8;
+
+  --border: #dce4ef;
+  --soft-border: #f3f6fb;
+  --sidebar: #ebf3ff;
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+
+  --glass-bg: #fff;
+  --glass-border: #dce4ef;
+  --glass-blur: none;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 32px -4px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --shadow-glow: 0 0 20px rgba(35,75,227,.14);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-press: 140ms;
+  --motion-popover: 170ms;
+}
+
+:root[data-theme='classic'] {
+  color-scheme: dark;
+  --primary-rgb: 133, 172, 255;
+  --nx-ink: #edf4ff;
+  --nx-line: #35455e;
+  --nx-rail: linear-gradient(165deg,#1c409f,#10276d);
+  --nx-tree: linear-gradient(165deg,#192843,#142039);
+  --nx-selected: #243f70;
+  --nx-header: #212f48;
+  color: #edf3ff;
+
+  /* ── 统一深色配色 ── */
+  --bg-app: #10192a;
+  --context-menu-bg: #1a253b;
+  --bg-base: #10192a;
+  --bg-surface: #172237;
+  --bg-elevated: #192439;
+  --bg-hover: rgba(255,255,255,.06);
+  --bg-active: rgba(255,255,255,.10);
+  --bg-selected: #243f70;
+
+  --primary: #85acff;
+  --primary-hover: #aac6ff;
+  --primary-light: #92baff;
+  --primary-surface: rgba(93,143,255,.16);
+  --primary-border: rgba(93,143,255,.30);
+
+  --brand-start: #92baff;
+  --brand-end: #5288ff;
+
+  --text: #edf3ff;
+  --text-secondary: #aeb8d4;
+  --muted: #7e88a5;
+  --text-subtle: #5f6892;
+
+  --border: rgba(255,255,255,.14);
+  --soft-border: rgba(255,255,255,.08);
+  --sidebar: #131f36;
+
+  --success: #4ade80;
+  --warning: #f59e0b;
+  --danger: #ff8585;
+  --info: #35a0ff;
+
+  /* 辅助色 */
+  --cyan: #85acff;
+  --cyan-2: #aac6ff;
+  --blue: #35a0ff;
+  --purple: #749cff;
+  --green: #4ade80;
+  --good: #6ee7a2;
+
+  --glass-bg: #192439;
+  --glass-border: rgba(255,255,255,.18);
+  --glass-blur: none;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.35);
+  --shadow-md: 0 8px 22px rgba(0,0,0,.40);
+  --shadow-lg: 0 24px 64px rgba(0,0,0,.48);
+  --shadow-glow: 0 0 24px rgba(93,143,255,.30);
+
+  --font-mono: "JetBrains Mono","SFMono-Regular",Consolas,monospace;
+}
+
+
+
+:root[data-theme='light'] .connection-item.selected,
+:root[data-theme='light'] .table-row.selected,
+:root[data-theme='light'] .quick-icon.blue,
+:root[data-theme='light'] .welcome-mark,
+:root[data-theme='light'] .database-tables-title > span,
+:root[data-theme='light'] .save-query-dialog-icon,
+:root[data-theme='light'] .settings-dialog > header > span,
+:root[data-theme='classic'] .connection-item.selected,
+:root[data-theme='classic'] .table-row.selected,
+:root[data-theme='classic'] .quick-icon.blue,
+:root[data-theme='classic'] .welcome-mark,
+:root[data-theme='classic'] .database-tables-title > span,
+:root[data-theme='classic'] .save-query-dialog-icon,
+:root[data-theme='classic'] .settings-dialog > header > span {
+  background: var(--primary-surface);
+  color: var(--primary-light, var(--primary));
+}
+

@@ -1,0 +1,70 @@
+import { backend } from '@/services/backend'
+import { useEffect, useState } from 'react'
+import { Check, Copy, GithubLogo, X } from '@phosphor-icons/react'
+import appIcon from '@/assets/nexora.svg'
+import wechatQrCode from '@/assets/codeace-wechat.jpg'
+function AboutDialog({ onClose }) {
+  const [version, setVersion] = useState('')
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    void backend.getAppInfo().then((info) => setVersion(info.version))
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [onClose])
+  const copyQq = async () => {
+    await navigator.clipboard.writeText('941697962')
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1500)
+  }
+  return (
+    <div className="settings-backdrop about-dialog-backdrop" onMouseDown={onClose}>
+      <section
+        className="about-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="about-dialog-title"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <button type="button" className="about-dialog-close" aria-label="关闭关于窗口" onClick={onClose}>
+          <X />
+        </button>
+        <div className="about-product">
+          <img src={appIcon} alt="Nexora" />
+          <div>
+            <h2 id="about-dialog-title">Nexora</h2>
+            <p>一站式开发与运维工作台</p>
+            <span>版本 {version}</span>
+          </div>
+        </div>
+        <div className="about-author">
+          <strong>作者</strong>
+          <span>CodeAce</span>
+        </div>
+        <div className="about-contact-grid">
+          <div className="about-contact-copy">
+            <span>QQ 联系方式</span>
+            <strong>941697962</strong>
+            <button type="button" onClick={() => void copyQq()}>
+              {copied ? <Check /> : <Copy />}
+              {copied ? '已复制' : '复制 QQ'}
+            </button>
+            <a href="https://github.com/lixinxins/QuillDB" target="_blank" rel="noreferrer">
+              <GithubLogo />
+              开源项目主页
+            </a>
+          </div>
+          <div className="about-wechat">
+            <span>微信</span>
+            <img src={wechatQrCode} alt="CodeAce 微信二维码" />
+            <small>使用微信扫码添加好友</small>
+          </div>
+        </div>
+        <footer>Copyright © 2026 CodeAce · MIT License</footer>
+      </section>
+    </div>
+  )
+}
+export default AboutDialog

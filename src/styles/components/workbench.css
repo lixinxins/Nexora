@@ -1,0 +1,975 @@
+/* 顶部菜单和常用操作 */
+.nx-cmd,
+.nx-menubar,
+.nx-quick,
+.nx-cmd button,
+.wb-tabs,
+.wb-tabs > div,
+.wb-tabs button,
+.wb-nav header,
+.wb-nav button,
+.wb-nav label,
+.wb-line,
+.wb-progress,
+.wb-step {
+  display: flex;
+  align-items: center;
+}
+.nx-cmd {
+  flex: none;
+  gap: 10px;
+  padding: 4px 12px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--nx-line);
+  color: var(--text-secondary);
+  min-width: 0;
+}
+.nx-cmd:empty {
+  display: none;
+}
+.nx-quick {
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+.nx-menubar {
+  flex: none;
+  gap: 1px;
+}
+.nx-menubar:has(+ .nx-quick) {
+  padding-right: 10px;
+  border-right: 1px solid var(--nx-line);
+}
+.nx-cmd button,
+.wb-nav button,
+.wb-tabs button {
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+  color: inherit;
+  white-space: nowrap;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 9px;
+  height: 31px;
+  gap: 6px;
+  flex: none;
+}
+.nx-cmd button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+.nx-cmd button:is(:enabled:hover, [aria-expanded='true']),
+.wb-tabs button:enabled:hover,
+.wb-nav button:enabled:hover {
+  background: var(--bg-surface);
+  color: var(--primary);
+}
+.nx-cmd svg,
+.wb-nav svg,
+.wb-tabs svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.nx-quick button:first-child,
+.wb-tabs button[aria-pressed='true'] {
+  color: var(--primary);
+  font-weight: 600;
+}
+.nx-quick .nx-custom {
+  margin-left: auto;
+  gap: 2px;
+}
+.nx-custom svg:last-child {
+  width: 12px;
+}
+.nx-cmd-list {
+  z-index: 550;
+  position: fixed;
+  padding: 5px;
+  width: 244px;
+  overflow: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--nx-line);
+  box-shadow:
+    var(--shadow-md),
+    0 14px 36px #0f21421f;
+  border-radius: 10px;
+}
+.nx-cmd-list button {
+  width: 100%;
+  gap: 10px;
+  height: 33px;
+  color: var(--nx-ink);
+}
+.nx-cmd-list kbd,
+.nx-cmd-list svg + svg {
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.nx-cmd-list svg + svg {
+  color: var(--primary);
+}
+.nx-cmd-list small {
+  padding: 6px 10px;
+  display: block;
+  color: var(--muted);
+}
+.nx-header-actions button.wb-count {
+  width: auto;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+@media (max-width: 1050px) {
+  .nx-cmd {
+    gap: 6px;
+    padding-inline: 6px;
+  }
+  .nx-menubar button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 790px) {
+  .nx-cmd {
+    flex-wrap: wrap;
+  }
+  .nx-menubar {
+    overflow: auto;
+    max-width: 100%;
+  }
+  .nx-quick {
+    flex-basis: 100%;
+  }
+}
+/* 工具目录和工作标签 */
+.nx-toolbox.wb-shell:not([hidden]) {
+  flex-direction: row;
+}
+.wb-shell[hidden],
+.wb-shell .nx-toolbox-view[hidden] {
+  display: none !important;
+}
+.wb-nav {
+  flex: 0 0 186px;
+  padding: 8px;
+  overflow: auto;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--nx-line);
+  color: var(--text-secondary);
+}
+.wb-nav header {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.wb-nav header button:first-child {
+  font-size: 15px;
+  font-weight: 640;
+  color: var(--nx-ink);
+}
+.wb-nav label {
+  background: var(--bg-elevated);
+  border: 1px solid var(--nx-line);
+  border-radius: 7px;
+  gap: 7px;
+  padding: 0 8px;
+}
+.wb-nav label:focus-within {
+  border-color: var(--primary);
+}
+.wb-nav label input {
+  background: none;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  outline: 0;
+  height: 32px;
+  padding: 0;
+  font-size: 13px;
+  color: inherit;
+}
+.wb-nav small {
+  display: block;
+  color: var(--muted);
+  padding: 17px 10px 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.wb-nav div button {
+  width: 100%;
+  height: 34px;
+  gap: 9px;
+  margin-block: 1px;
+}
+.wb-nav button[aria-pressed='true'],
+.wb-nav button[aria-pressed='true']:hover {
+  color: var(--primary);
+  background: var(--primary-surface);
+  font-weight: 600;
+}
+.wb-nav.mini {
+  flex-basis: 52px;
+}
+.wb-nav.mini :is(span, small, header button + button) {
+  display: none;
+}
+.wb-nav.mini > div {
+  padding: 6px 0;
+  border-top: 1px solid var(--nx-line);
+}
+.wb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex: none;
+}
+.wb-nav .wb-dot {
+  margin-left: auto;
+}
+.wb-stage {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.wb-tabs {
+  -webkit-user-select: none;
+  user-select: none;
+  flex: none;
+  gap: 3px;
+  padding: 5px 9px 0;
+  min-height: 40px;
+  overflow: auto;
+  border-bottom: 1px solid var(--nx-line);
+  color: var(--text-secondary);
+  scrollbar-width: thin;
+  background: var(--bg-surface);
+}
+.wb-tabs > div {
+  flex: none;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  min-height: 34px;
+  padding-right: 4px;
+}
+.wb-tabs > div.selected {
+  background: var(--bg-elevated);
+  color: var(--nx-ink);
+  font-weight: 600;
+  box-shadow: inset 0 3px var(--primary);
+  border-color: var(--nx-line);
+}
+.wb-tabs > div button + button {
+  height: 23px;
+  padding: 0 4px;
+  color: var(--muted);
+}
+.wb-tabs > div button + button svg {
+  width: 13px;
+  height: 13px;
+}
+.wb-stage .nx-toolbox-index {
+  padding: clamp(24px, 5vh, 54px) clamp(16px, 3vw, 54px);
+}
+.wb-stage .nx-toolbox-grid {
+  gap: 13px;
+}
+.wb-stage .nx-toolbox-grid > button {
+  padding: 17px;
+}
+.wb-stage .nx-toolbox-grid strong {
+  font-size: 15px;
+  margin: 14px 0 5px;
+}
+.wb-stage .nx-toolbox-view {
+  padding: 14px;
+  font-size: 13px;
+}
+.wb-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  height: 100%;
+  min-height: 220px;
+  text-align: center;
+}
+.wb-empty p {
+  color: var(--muted);
+  margin: 4px 0 18px;
+}
+.wb-empty svg {
+  color: var(--primary);
+}
+/* 任务操作区 */
+.wb-page,
+.wb-stack,
+.wb-dbs,
+.wb-panel:not(.wb-line) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.wb-page {
+  height: 100%;
+  max-width: 2000px;
+  margin: auto;
+  color: var(--text);
+}
+.wb-page > *:not(.wb-fill) {
+  flex: none;
+}
+.wb-page fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.wb-page .wb-panel,
+.wb-page fieldset.wb-panel,
+.wb-save,
+.wb-progress {
+  padding: 12px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--nx-line);
+  border-radius: 10px;
+}
+.wb-fill {
+  flex: 1 0 170px;
+  min-height: 170px;
+  min-width: 0;
+}
+.wb-line {
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wb-line > small {
+  color: var(--muted);
+}
+.wb-end {
+  margin-left: auto;
+}
+.wb-step {
+  background: var(--bg-surface);
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.wb-step.current {
+  background: var(--primary-surface);
+  color: var(--primary);
+  font-weight: 620;
+}
+.wb-line > h1 {
+  margin: 0;
+  font-size: 16px;
+}
+.wb-line strong {
+  font-weight: 620;
+}
+.wb-source,
+.wb-target {
+  min-width: 44px;
+  color: var(--primary);
+  text-align: center;
+}
+.wb-target {
+  color: var(--tool-success);
+}
+.wb-dbs .nx-tool-field {
+  flex: 1 1 130px;
+  gap: 4px;
+}
+.wb-dbs .nx-tool-field > span {
+  font-size: 11px;
+}
+.wb-dbs .nx-tool-field input {
+  height: 32px;
+}
+.wb-dbs > .wb-line + .wb-line {
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+}
+.wb-page
+  :is(input:not([type='checkbox'], [type='radio']), select, textarea):not(
+    .searchable-select-input input,
+    .nx-tool-search input,
+    .cm-editor *,
+    .react-flow *
+  ) {
+  border: 1px solid var(--nx-line);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  padding: 5px 8px;
+  color: var(--text);
+  font: inherit;
+  min-height: 31px;
+  max-width: 100%;
+  min-width: 0;
+}
+.wb-page :is(select, input):focus-visible {
+  outline: 2px solid var(--primary-border);
+  outline-offset: 1px;
+}
+.wb-page :is(input, progress) {
+  accent-color: var(--nx-action);
+}
+.wb-page input[type='checkbox'] {
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+  flex: none;
+}
+.wb-page input[type='number'] {
+  width: 94px;
+}
+.wb-page label:not(.nx-tool-search, .nx-tool-field) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wb-page button:not(.react-flow *, .cm-editor *, .searchable-select *, .nx-tool-search *) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 520;
+  min-height: 31px;
+  padding: 5px 10px;
+  background: var(--bg-elevated);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  border: 1px solid var(--nx-line);
+  cursor: pointer;
+}
+.wb-page button svg {
+  width: 16px;
+  height: 16px;
+}
+.wb-page button:not(.react-flow *, .cm-editor *):is(:enabled:hover, [aria-pressed='true']) {
+  color: var(--primary);
+  background: var(--primary-surface);
+  border-color: var(--primary-border);
+}
+.wb-page button.wb-primary:not(.react-flow *) {
+  background: var(--nx-action);
+  border-color: transparent;
+  color: white;
+}
+.wb-page button.wb-primary:enabled:hover {
+  background: var(--nx-action-hover);
+  color: white;
+}
+.wb-page button.wb-danger:not(.react-flow *),
+.wb-page [data-tone='danger'],
+.wb-page [data-tone='failed'] {
+  color: var(--tool-danger);
+}
+.wb-page button:disabled {
+  cursor: not-allowed !important;
+}
+.wb-page .wb-muted {
+  color: var(--muted);
+}
+.wb-page .wb-progress,
+.wb-page .wb-save {
+  padding: 7px 12px;
+}
+.wb-progress {
+  font-size: 12px;
+  min-height: 42px;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+}
+.wb-progress span:not(.wb-dot) {
+  flex: 1;
+  user-select: text;
+  max-height: 92px;
+  overflow: auto;
+}
+.wb-progress progress {
+  flex: 1;
+  min-width: 95px;
+  height: 7px;
+}
+.wb-progress[data-tone='success'],
+.wb-page [data-tone='completed'] {
+  color: var(--tool-success);
+}
+.wb-save input {
+  flex: 1;
+}
+.wb-scroll,
+.wb-plan,
+.wb-details,
+.wb-logs {
+  min-width: 0;
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid var(--nx-line);
+  background: var(--bg-elevated);
+}
+.wb-page table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  color: var(--text);
+  font-size: 13px;
+  user-select: text;
+}
+.wb-page :is(th, td) {
+  text-align: left;
+  padding: 7px 11px;
+  white-space: nowrap;
+  max-width: 480px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  height: 33px;
+}
+.wb-page th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-surface);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.wb-page tbody tr:hover {
+  background: var(--bg-surface);
+}
+.wb-page tr:is([aria-selected='true'], .selected) {
+  background: var(--primary-surface);
+}
+.wb-page td:has(button) {
+  max-width: none;
+}
+.wb-page td select {
+  width: 100%;
+}
+.wb-page :is(.wb-map, .wb-plan, .wb-logs, .wb-details) {
+  max-height: clamp(160px, 30vh, 360px);
+}
+.wb-page details {
+  padding: 10px;
+}
+.wb-page details + details {
+  border-top: 1px solid var(--border);
+}
+.wb-page summary {
+  cursor: pointer;
+  font-weight: 580;
+}
+.wb-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-width: 0;
+}
+.wb-split > * {
+  min-width: 0;
+}
+.wb-page pre {
+  margin: 0;
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+  background: var(--bg-surface);
+  overflow: auto;
+}
+.wb-page .wb-details td {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wb-page :is(.wb-graph, .wb-routine) {
+  display: grid;
+  grid-template-columns: clamp(175px, 18vw, 255px) minmax(0, 1fr);
+  gap: 10px;
+  flex-basis: 340px;
+}
+.wb-page :is(.wb-graph, .wb-routine) > aside {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+  padding: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--nx-line);
+  border-radius: 9px;
+}
+.wb-page aside button:not(.react-flow *) {
+  overflow: hidden;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex: none;
+}
+.wb-page aside label {
+  overflow-wrap: anywhere;
+  padding: 4px;
+  cursor: pointer;
+}
+.wb-routine > .wb-stack {
+  overflow: auto;
+  min-height: 0;
+}
+.wb-page .nx-routine.wb-code {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 220px;
+  min-height: 220px;
+}
+.wb-code .nx-routine-editor {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.wb-flow {
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--nx-line);
+  min-height: 310px;
+}
+.wb-flow .react-flow {
+  --xy-controls-button-background-color: var(--bg-elevated);
+  --xy-controls-button-color: var(--text);
+  --xy-controls-button-background-color-hover: var(--bg-surface);
+  --xy-minimap-background-color: var(--bg-surface);
+  --xy-minimap-node-background-color: var(--primary-border);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--bg-app) 65%, transparent);
+}
+.wb-entity {
+  width: 292px;
+  background: var(--bg-elevated);
+  border-radius: 8px;
+  border: 1px solid var(--nx-line);
+  box-shadow: var(--shadow-sm);
+  color: var(--nx-ink);
+}
+.wb-entity.selected {
+  outline: 2px solid var(--primary);
+}
+.wb-entity header {
+  background: var(--primary-surface);
+  color: var(--primary);
+  border-radius: 8px 8px 0 0;
+  line-height: 38px;
+  padding: 0 12px;
+  font-weight: 650;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wb-entity > div {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 26px;
+  padding: 0 10px;
+  gap: 5px;
+  font-size: 12px;
+}
+.wb-entity > div + div {
+  border-top: 1px solid var(--border);
+}
+.wb-entity b {
+  width: 19px;
+  font-size: 10px;
+  color: var(--tool-warning);
+}
+.wb-entity :is(span, small) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wb-entity small {
+  margin-left: auto;
+  max-width: 40%;
+  font-size: 11px;
+}
+.wb-entity .react-flow__handle {
+  background: var(--primary);
+  border: 1px solid var(--bg-elevated);
+}
+@container toolbox (max-width:920px) {
+  .wb-nav:not(.mini) {
+    flex-basis: 156px;
+  }
+  .wb-nav div button {
+    font-size: 12px;
+    gap: 6px;
+    padding-inline: 5px;
+  }
+  .wb-stage .nx-toolbox-view {
+    padding: 9px;
+  }
+  .wb-page .wb-panel {
+    padding: 9px;
+  }
+  .wb-dbs .nx-tool-field {
+    flex-basis: 108px;
+  }
+}
+
+.wb-page h2 {
+  font-size: 16px;
+  color: var(--nx-ink);
+  margin: 0 6px 0 0;
+}
+.wb-page .nx-tool-table table {
+  table-layout: auto;
+}
+.wb-page .nx-tool-table td:first-child button {
+  max-width: 300px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.wb-page .nx-tool-table td:last-child .wb-line {
+  flex-wrap: nowrap;
+}
+.wb-page tr[data-selected='true'] {
+  background: var(--primary-surface);
+}
+.wb-page td[data-tone='source'] {
+  color: var(--tool-success);
+}
+.wb-page td[data-tone='target'] {
+  color: var(--tool-danger);
+}
+.wb-page td:is([data-tone='unknown'], [data-tone='changed']) {
+  color: var(--tool-warning);
+}
+.wb-page .wb-scroll > p {
+  text-align: center;
+  padding: 28px;
+  color: var(--muted);
+}
+.wb-page .wb-scroll > div.wb-line {
+  padding: 6px 10px;
+}
+.wb-page .wb-scroll > div.wb-line + .wb-line {
+  border-top: 1px solid var(--border);
+}
+.wb-line > svg {
+  width: 18px;
+  height: 18px;
+}
+.wb-stage .wb-panel.wb-fill {
+  min-height: 190px;
+}
+.wb-nav button:focus-visible,
+.wb-tabs button:focus-visible,
+.nx-cmd button:focus-visible,
+.wb-page button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.wb-add {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 30px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--text-secondary);
+}
+.wb-add:is(:hover, :focus-within) {
+  background: var(--primary-surface);
+  color: var(--primary);
+}
+.wb-add select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* 进度固定在各工具的滚动区域顶部。 */
+.wb-page.wb-transfer,
+.wb-page:has(> .wb-tool-progress):not(:has(> .wb-fill)) {
+  height: auto;
+  min-height: 100%;
+}
+.wb-tool-progress,
+.wb-page > .nx-tool-error {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+}
+.wb-tool-progress {
+  padding: 9px 13px;
+  border: 1px solid var(--primary-border);
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--primary);
+}
+.wb-tool-progress .database-load-spinner {
+  width: 17px;
+  height: 17px;
+  animation: database-load-spin .8s linear infinite;
+}
+.wb-tool-progress .wb-line > span {
+  flex: 1 1 140px;
+  min-width: 0;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wb-tool-progress b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.wb-tool-progress progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin-top: 7px;
+  accent-color: var(--primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-tool-progress .database-load-spinner {
+    animation: none;
+  }
+}
+
+/* ER 图和存储过程共用紧凑的连接栏，主区域独立滚动。 */
+.wb-page.wb-studio {
+  max-width: none;
+  gap: 8px;
+  container: studio / inline-size;
+}
+.wb-studio .wb-dbs {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.wb-studio .wb-dbs .nx-tool-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 168px;
+  max-width: 310px;
+}
+.wb-studio .nx-tool-field > span { flex: none; }
+.wb-studio .nx-tool-field .searchable-select { flex: 1; min-width: 0; }
+.wb-studio .wb-dbs > small { margin-left: auto; }
+.wb-studio .studio-tools { gap: 6px; }
+.wb-studio .studio-tools .er-name { width: 125px; margin-left: auto; }
+.wb-studio :is(.wb-routine,.wb-graph) {
+  grid-template-columns: clamp(200px,22%,280px) minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+  min-height: 310px;
+  gap: 8px;
+}
+.wb-studio [data-sidebar="false"] { grid-template-columns: minmax(0,1fr); }
+.wb-studio :is(.wb-routine,.wb-graph) > aside { min-width: 0; min-height: 0; padding: 9px; gap: 9px; }
+.wb-studio .studio-title { display: flex; align-items: center; gap: 7px; min-height: 27px; }
+.wb-studio .studio-title button:not(.react-flow *) {
+  margin-left: auto;
+  color: var(--primary);
+  padding: 3px;
+  font-size: 12px;
+  min-height: 24px;
+  border: none;
+}
+.wb-studio aside .nx-tool-search { width: 100%; margin: 0; flex: none; }
+.wb-studio aside .nx-tool-search input { min-width: 0; width: 100%; }
+.studio-list { flex: 1; min-height: 100px; overflow: auto; }
+.wb-studio .studio-row {
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  gap: 6px;
+  margin-bottom: 3px;
+  border-radius: 6px;
+}
+.wb-studio .studio-row:hover { background: var(--bg-surface); }
+.wb-studio .studio-row[data-active="true"] { background: var(--primary-surface); color: var(--primary); }
+.wb-studio aside .studio-row button:not(.react-flow *) {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  background: transparent;
+  color: inherit;
+  padding: 4px;
+  border: 0;
+}
+.studio-row button span, .routine-name strong {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.studio-row small { flex: none; }
+.wb-studio .routine-main { padding: 10px; border: 1px solid var(--nx-line); border-radius: 9px; background: var(--bg-elevated); gap: 7px; }
+.wb-studio .routine-tabs { border-bottom: 1px solid var(--nx-line); padding-bottom: 8px; gap: 4px; }
+.wb-studio .routine-tabs button:not(.react-flow *) { border-color: transparent; padding-inline: 8px; }
+.wb-studio .routine-name small { color: var(--tool-warning); }
+.wb-studio .routine-main .nx-routine.wb-code { flex: 1 0 170px; min-height: 170px; border: 1px solid var(--nx-line); border-radius: 7px; }
+.wb-studio .wb-code .sql-editor-cm6, .wb-studio .wb-code .cm-editor { height: 100%; }
+.wb-studio .routine-main .wb-details { flex: 0 0 35%; min-height: 125px; }
+.wb-studio .routine-main .wb-details > .wb-line { padding: 7px; }
+.wb-studio .routine-main fieldset.wb-scroll { padding: 8px; flex: 1 0 160px; }
+.wb-studio .routine-main fieldset input { flex: 1 1 100px; }
+.wb-studio .er-details { display: grid; gap: 7px; max-height: 39%; overflow: auto; border-top: 1px solid var(--nx-line); padding-top: 8px; overflow-wrap: anywhere; }
+.wb-studio .er-details button:not(.react-flow *) { font-size: 12px; min-height: 25px; padding: 3px 6px; }
+.wb-studio .wb-flow { position: relative; min-width: 0; background: var(--bg-surface); }
+.wb-studio .wb-flow .react-flow { --xy-background-color: transparent; --xy-controls-button-border-color: var(--nx-line); }
+.wb-studio .er-restore { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.wb-studio .er-dim { opacity: .2; }
+.wb-studio .wb-entity header { display: flex; align-items: center; gap: 8px; font-size: 14px; border-bottom: 1px solid var(--primary-border); height: 42px; }
+.wb-studio .wb-entity header svg { flex: none; font-size: 18px; }
+.wb-studio .wb-entity header small { flex: none; font-weight: 500; color: var(--text-secondary); }
+.wb-studio .wb-entity > div { height: 30px; font-size: 13px; }
+.wb-studio .wb-entity > div:hover { background: var(--primary-surface); }
+.wb-studio .wb-entity > div small { color: var(--text-secondary); font: 12px var(--font-mono); }
+.wb-studio .wb-entity b { flex: none; }
+.wb-studio .wb-entity b.fk { color: var(--primary); }
+.wb-studio .wb-entity footer { height: 26px; line-height: 26px; text-align: center; font-size: 12px; color: var(--muted); border-top: 1px solid var(--nx-line); }
+.wb-studio .wb-entity .react-flow__handle { width: 8px; height: 8px; opacity: .45; }
+.wb-studio .wb-entity:hover .react-flow__handle, .wb-studio .wb-entity.selected .react-flow__handle { opacity: 1; }
+.er-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 16px; font-size: 12px; color: var(--text-secondary); }
+.er-legend span::before { content: ''; display: inline-block; vertical-align: middle; margin-right: 6px; width: 23px; border-top: 2px solid #5888e8; }
+.er-legend span + span::before { border-top: 2px dashed #d98c30; }
+@container studio (max-width: 760px) {
+  .wb-studio :is(.wb-graph,.wb-routine)[data-sidebar="true"] { grid-template-columns: 172px minmax(0,1fr); }
+  .wb-studio .studio-tools .er-name { margin-left: 0; }
+  .wb-studio .er-legend small, .wb-studio .react-flow__minimap { display: none; }
+}
+@container studio (max-width: 540px) {
+  .wb-studio :is(.wb-graph,.wb-routine)[data-sidebar="true"] { grid-template-columns: minmax(0,1fr); grid-template-rows: 180px minmax(310px,1fr); min-height: 508px; }
+}
+.wb-studio .er-details .er-field { display: flex; justify-content: space-between; gap: 8px; padding-block: 5px; border-bottom: 1px solid var(--nx-line); }
+.wb-studio .er-field small { text-align: right; }
+.wb-studio .er-details details { min-width: 0; }

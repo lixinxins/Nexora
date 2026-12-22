@@ -1,0 +1,81 @@
+@import './styles/variables.css';
+@import './styles/layout.css';
+@import './styles/components/sidebar.css';
+@import './styles/components/sidebar-interactions.css';
+@import './styles/components/workspace.css';
+@import './styles/components/dialogs.css';
+@import './styles/components/table_designer.css';
+@import './styles/components/query_editor.css';
+@import './styles/components/data_grid.css';
+@import './styles/components/table-data-export.css';
+@import './styles/components/advanced.css';
+@import './styles/nexora.css';
+@import './styles/components/welcome.css';
+@import './styles/components/toolbox.css';
+@import './styles/components/tool-pages.css';
+@import './styles/components/data-transfer.css';
+@import './styles/components/nexora-workspaces.css';
+@import './styles/components/settings.css';
+@import './styles/components/saved-queries.css';
+@import './styles/components/connection-groups.css';
+@import './styles/components/explorer-groups.css';
+@import './styles/components/query-studio.css';
+@import './styles/components/table-browser.css';
+@import './styles/components/design-workspace.css';
+
+/* ── Error Boundary ── */
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 2rem;
+  text-align: center;
+  color: var(--text);
+  background: var(--bg-app);
+}
+
+.error-boundary h2 {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  color: var(--text);
+}
+
+.error-boundary pre {
+  max-width: 600px;
+  padding: 1rem;
+  overflow: auto;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.error-boundary button {
+  padding: 0.5rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  background: var(--primary);
+  color: #fff;
+  transition: background var(--motion-press) var(--ease-out);
+}
+
+.error-boundary button:hover {
+  background: var(--primary-hover);
+}
+
+/* ── App Loading ── */
+.app-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  font-size: 0.875rem;
+  color: var(--muted);
+  background: var(--bg-app);
+}

@@ -1,0 +1,156 @@
+.nx-toolbox:not([hidden]) {
+  container: toolbox / inline-size;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg-app);
+  color: var(--nx-ink);
+}
+.nx-toolbox-index {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(36px, 9vh, 104px) clamp(24px, 5vw, 80px);
+}
+.nx-toolbox-index > div { max-width: 980px; margin: 0 auto; }
+.nx-toolbox h1 { margin: 0; font-size: 18px; font-weight: 640; }
+.nx-toolbox-index h1 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 28px;
+  margin-bottom: 26px;
+}
+.nx-toolbox-index h1 svg { color: var(--primary); width: 30px; height: 30px; }
+.nx-toolbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(264px, 100%),1fr));
+  gap: 16px;
+}
+.nx-toolbox-grid > button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  text-align: left;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 13px;
+  padding: 22px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.nx-toolbox-grid > button:is(:hover,:focus-visible) {
+  box-shadow: var(--shadow-md);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+.nx-toolbox-grid button > svg, .nx-toolbox-grid button > small {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--muted);
+}
+.nx-toolbox-grid button > svg { width: 18px; height: 18px; }
+.nx-toolbox-grid button:hover > svg { color: var(--primary); }
+.nx-toolbox-grid button > small {
+  padding: 4px 7px;
+  color: var(--primary);
+  background: var(--primary-surface);
+  border-radius: 5px;
+}
+.nx-toolbox-grid strong {
+  grid-column: 1 / -1;
+  font-size: 17px;
+  font-weight: 620;
+  margin: 18px 0 7px;
+}
+.nx-toolbox-grid strong + span {
+  grid-column: 1 / -1;
+  align-self: start;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.58;
+}
+.nx-toolbox-header {
+  flex: none;
+  min-height: 56px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+.nx-toolbox-header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+}
+.nx-toolbox-header button:hover { background: var(--bg-selected); }
+.nx-toolbox-header button svg { width: 17px; height: 17px; }
+.nx-toolbox-header span { color: var(--text-subtle); }
+.nx-toolbox-header h1 { font-size: 16px; margin-right: auto; }
+.nx-toolbox-header h1 { display: flex; align-items: center; gap: 9px; }
+.nx-toolbox-header h1 svg { width: 21px; height: 21px; color: var(--primary); }
+.nx-toolbox-empty, .nx-tool-empty {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  color: var(--muted);
+  padding: 24px;
+  text-align: center;
+}
+.nx-toolbox-empty > svg, .nx-tool-empty > svg {
+  color: var(--primary);
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+}
+.nx-toolbox-empty strong, .nx-tool-empty strong { color: var(--nx-ink); font-size: 15px; }
+.nx-toolbox-view {
+  --tool-gap: clamp(14px, 1.6vw, 22px);
+  --tool-success: color-mix(in srgb, var(--success) 63%, var(--text));
+  --tool-warning: color-mix(in srgb, var(--warning) 62%, var(--text));
+  --tool-danger: color-mix(in srgb, var(--danger) 78%, var(--text));
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  padding: clamp(16px, 2vw, 32px);
+  font-size: clamp(13px, .92vw, 15px);
+}
+.nx-tool-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tool-gap);
+  margin: auto;
+  max-width: 1560px;
+  height: 100%;
+}
+.nx-tool-page > .nx-tool-empty {
+  border: 1px dashed var(--nx-line);
+  border-radius: 12px;
+  min-height: 158px;
+}
+@container toolbox (max-width: 900px) {
+  .nx-toolbox-index { padding: 32px 22px; }
+}
+.nx-rail .nx-transfer-busy {
+  position: absolute;
+  bottom: 4px;
+  left: 35%;
+  width: 30%;
+  height: 3px;
+  background: var(--nx-mint);
+  border-radius: 3px;
+}

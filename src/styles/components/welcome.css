@@ -1,0 +1,156 @@
+.nx-welcome,
+.nx-database-empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+  padding: clamp(28px, 6vh, 68px) 32px;
+  color: var(--nx-ink);
+}
+.nx-welcome {
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 64%),
+    var(--bg-app);
+}
+.nx-welcome-content {
+  width: min(100%, 1160px);
+  margin-block: auto;
+  padding-bottom: min(6vh, 60px);
+}
+.nx-welcome header {
+  text-align: center;
+  margin-bottom: clamp(30px, 6vh, 58px);
+}
+.nx-welcome header img {
+  display: block;
+  width: clamp(52px, 8vh, 74px);
+  margin: 0 auto 18px;
+  border-radius: 28%;
+  box-shadow: 0 8px 22px rgba(27, 69, 190, .16);
+}
+.nx-welcome h1 {
+  margin: 0;
+  font-size: clamp(28px, 2.65vw, 36px);
+  font-weight: 670;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+}
+.nx-welcome-tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.5vw, 22px);
+}
+.nx-welcome-tool {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+.nx-welcome-tool:hover,
+.nx-welcome-tool:focus-within {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow-md);
+}
+.nx-welcome button {
+  padding: 0;
+  text-align: left;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.nx-welcome .nx-welcome-open {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto 1fr;
+  align-items: center;
+  padding: clamp(18px, 1.9vw, 26px);
+  border-radius: 14px 14px 0 0;
+}
+.nx-welcome-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 9%, var(--bg-elevated));
+  border-radius: 11px;
+}
+.nx-welcome-icon svg { width: 25px; height: 25px; }
+.nx-welcome-arrow { width: 19px; height: 19px; color: var(--muted); }
+.nx-welcome-open strong {
+  grid-column: 1 / -1;
+  font-size: 18px;
+  font-weight: 620;
+  margin: 19px 0 6px;
+}
+.nx-welcome-open > span:last-child {
+  grid-column: 1 / -1;
+  align-self: start;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.nx-welcome-open:is(:hover,:focus-visible) :is(strong,.nx-welcome-arrow) { color: var(--primary); }
+.nx-welcome .nx-welcome-new {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 clamp(18px, 1.9vw, 26px);
+  height: 48px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 14px 14px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--primary);
+}
+.nx-welcome-new svg, .nx-database-empty button svg { width: 16px; height: 16px; }
+.nx-welcome-new:hover { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+.nx-database-empty > svg {
+  width: 44px;
+  height: 44px;
+  color: var(--primary);
+  margin-top: auto;
+}
+.nx-database-empty h1 { margin: 14px 0 8px; font-size: 21px; }
+.nx-database-empty p { margin: 0; color: var(--muted); text-align: center; line-height: 1.6; }
+.nx-database-empty > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px 0 auto;
+}
+.nx-database-empty button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px;
+  height: 34px;
+  border: 1px solid var(--nx-line);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  cursor: pointer;
+}
+.nx-database-empty button:hover { color: var(--primary); border-color: var(--primary); }
+.nx-database-empty button:first-child { background: var(--nx-action); color: white; border-color: transparent; }
+.nx-database-empty button:first-child:hover { background: var(--nx-action-hover); }
+@container (max-width: 1020px) {
+  .nx-welcome-content { max-width: 720px; }
+  .nx-welcome-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 740px) {
+  .nx-welcome { padding: 22px; }
+  .nx-welcome-content { max-width: 510px; padding-bottom: 0; }
+  .nx-welcome-tools { grid-template-columns: 1fr; }
+  .nx-welcome .nx-welcome-open { padding-block: 14px; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; gap: 3px 14px; }
+  .nx-welcome-icon { grid-row: 1 / 3; }
+  .nx-welcome-arrow { grid-row: 1 / 3; grid-column: 3; }
+  .nx-welcome-open strong, .nx-welcome-open > span:last-child { grid-column: 2; margin: 0; }
+  .nx-welcome .nx-welcome-new { height: 40px; }
+}

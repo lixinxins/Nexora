@@ -1,0 +1,291 @@
+.rd-work {
+  container-type: inline-size;
+}
+.app .rd-work.rd-full.active {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  width: 100vw;
+  height: 100vh;
+}
+.rd-work {
+  font-size: 12px;
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+.rd-bar,
+.rd-bar > div,
+.rd-status,
+.rd-pop header,
+.rd-pop footer,
+.rd-files header,
+.rd-files > div,
+.rd-work button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rd-bar {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  flex: none;
+  gap: 4px;
+  background: var(--bg-surface);
+}
+.rd-bar > div {
+  min-width: 118px;
+  flex: 1;
+}
+.rd-bar strong,
+.rd-files span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.rd-bar b {
+  font-size: 10px;
+  color: var(--danger, #c44537);
+}
+.rd-work button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  min-height: 29px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  cursor: pointer;
+  justify-content: center;
+  font: inherit;
+  flex: none;
+}
+.rd-work button:is(:hover, [aria-pressed='true']):not(:disabled) {
+  background: var(--primary-surface);
+  color: var(--primary);
+}
+.rd-work button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.rd-work button svg,
+.rd-status svg {
+  width: 16px;
+  height: 16px;
+}
+.rd-status {
+  flex: none;
+  gap: 14px;
+  height: 26px;
+  font-size: 11px;
+  white-space: nowrap;
+  padding: 0 12px;
+  border-top: 1px solid var(--border);
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+}
+.rd-status svg {
+  color: var(--primary);
+  width: 14px;
+}
+.rd-main {
+  flex: 1;
+  display: flex;
+  position: relative;
+  min-height: 0;
+  isolation: isolate;
+}
+.rd-viewport {
+  background: #0b1121;
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  overflow: auto;
+  position: relative;
+  overscroll-behavior: contain;
+}
+.rd-viewport canvas {
+  margin: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: default;
+  max-width: none;
+  max-height: none;
+}
+.rd-work .rd-ime {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  resize: none;
+  border: 0;
+  padding: 0;
+}
+.rd-center {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #1c2944, #0c1222 75%);
+  display: flex;
+  overflow: auto;
+  padding: 18px;
+}
+.rd-card,
+.rd-files,
+.rd-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--text);
+  background: var(--bg-elevated);
+  padding: 18px;
+}
+.rd-card {
+  margin: auto;
+  width: min(356px, 100%);
+  text-align: center;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 18px 64px #050e2350;
+}
+.rd-card > svg,
+.rd-card progress {
+  margin: auto;
+  color: var(--primary);
+  accent-color: var(--primary);
+}
+.rd-card h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.rd-card p,
+.rd-files p,
+.rd-settings p {
+  white-space: normal;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.rd-card p[role='status'] {
+  max-height: 100px;
+  overflow: auto;
+}
+.rd-work button.rd-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.rd-files {
+  flex: 0 0 min(320px, 47%);
+  min-width: 0;
+  overflow: auto;
+  border-left: 1px solid var(--border);
+  padding: 12px;
+}
+.rd-files strong,
+.rd-files span {
+  flex: 1;
+}
+.rd-files code {
+  padding: 9px;
+  background: var(--bg-surface);
+  border-radius: 5px;
+  user-select: all;
+}
+.rd-files [role='alert'] {
+  color: var(--danger);
+}
+.rd-pop {
+  position: absolute;
+  right: 12px;
+  top: 6px;
+  max-height: calc(100% - 12px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 14px 44px #050e2333;
+  width: min(450px, 95%);
+}
+.rd-pop footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.rd-keys {
+  width: 234px;
+  gap: 4px;
+}
+.rd-keys button {
+  justify-content: flex-start;
+}
+.rd-keys textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+.rd-work :is(input, select, textarea):not(.rd-ime),
+.rd-settings :is(input:not([type='checkbox']), select) {
+  font: inherit;
+  background: var(--bg-surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  min-width: 0;
+  border-radius: 6px;
+}
+.rd-settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  font-size: 13px;
+  align-items: center;
+  padding: 8px 0;
+}
+.rd-settings > label,
+.rd-settings .rd-wide label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.rd-settings .rd-wide,
+.rd-settings p {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.rd-settings label.rd-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.rd-settings input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.rd-settings p {
+  font-size: 12px;
+}
+.nx-connect .nc-tabs.rd-tabs {
+  gap: 8px;
+  overflow-x: auto;
+}
+.nx-connect .rd-tabs button {
+  font-size: 13px;
+  flex: none;
+  white-space: nowrap;
+}
+@container (max-width:810px) {
+  .rd-bar {
+    flex-wrap: wrap;
+  }
+  .rd-bar > div {
+    flex: 1 0 100%;
+    padding: 3px 6px;
+  }
+  .rd-status {
+    gap: 8px;
+  }
+}

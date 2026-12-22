@@ -1,0 +1,642 @@
+.query-workspace .sql-editor-shell:not(.full-height) {
+  min-height: 62px;
+  max-height: max(64px, calc(100% - 310px));
+}
+.query-workspace .sql-editor-shell {
+  border-radius: 0;
+  border-inline: 0;
+}
+.query-workspace .query-toolbar {
+  gap: 5px;
+}
+.nq-spacer {
+  flex: 1;
+}
+.nq-context,
+.nq-status,
+.nq-tools,
+.nq-tabs,
+.nq-foot,
+.nq-summary,
+.nq-changes,
+.nq-transaction {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-width: 0;
+  padding: 5px 12px;
+  font-size: 12px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.nq-context {
+  flex-wrap: wrap;
+  background: var(--bg-elevated);
+}
+.nq-context .query-database-select {
+  width: clamp(120px, 15vw, 220px);
+}
+.nq-toggle,
+.nq-summary label {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+.nq-context .query-toolbar-feedback {
+  margin-left: auto;
+}
+.nq-transaction {
+  padding: 0;
+  border: 0;
+  color: var(--warning);
+  background: transparent;
+}
+.nq-mock {
+  font-size: 11px;
+  color: var(--text-secondary);
+  border: 1px solid var(--nx-line);
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+.nx-q {
+  font-size: 12px;
+  color: var(--text);
+}
+.nx-q button,
+.nx-q select,
+.nq-policy,
+.nx-q input:not([type='checkbox']),
+.nx-q textarea {
+  font: inherit;
+  color: var(--text);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--nx-line);
+  border-radius: 6px;
+  min-height: 28px;
+  padding: 4px 8px;
+  min-width: 0;
+}
+.nq-policy {
+  font-size: 12px;
+  height: 29px;
+  padding: 0 7px;
+  cursor: pointer;
+}
+.nx-q button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.nx-q button svg {
+  width: 15px;
+  height: 15px;
+}
+.nx-q button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.nx-q button[aria-pressed='true'] {
+  color: var(--primary);
+  background: var(--primary-surface);
+  font-weight: 650;
+}
+.nx-q :is(button, input, select, textarea):focus-visible,
+.nq-policy:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+}
+.nx-q button:disabled,
+.nq-policy:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.nx-q button.nq-primary,
+.nx-q button.nq-primary:hover:not(:disabled) {
+  color: white;
+  background: var(--nx-action);
+}
+.nx-q button.nq-danger,
+.nx-q button.nq-danger:hover:not(:disabled) {
+  color: white;
+  background: #c03944;
+}
+.nx-q input[type='checkbox'],
+.nq-context input[type='checkbox'] {
+  accent-color: var(--primary);
+  margin: 0;
+}
+.nq-status,
+.nq-foot {
+  min-height: 28px;
+  padding-block: 2px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.nq-status button,
+.nq-foot button {
+  min-height: 22px;
+  padding: 1px 5px;
+  color: var(--primary);
+}
+.nq-status strong,
+.nq-changes strong {
+  color: var(--primary);
+}
+.nx-q [data-state='success'] {
+  color: var(--success);
+}
+:root[data-theme='light'] .nx-q [data-state='success'] {
+  color: #087755;
+}
+.nx-q :is([data-state='failed'], [data-state='timeout'], [data-state='unknown']) {
+  color: var(--danger);
+}
+.nx-q :is([data-state='partial'], [data-state='rolledback']) {
+  color: var(--warning);
+}
+:root[data-theme='light'] .nx-q :is([data-state='partial'], [data-state='rolledback']),
+:root[data-theme='light'] .nq-transaction {
+  color: #925205;
+}
+.nq-result {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+.nq-result.collapsed {
+  flex: 0 0 38px;
+}
+.nq-tabs {
+  background: var(--bg-app);
+  gap: 2px;
+  padding: 4px 8px;
+  min-height: 38px;
+}
+.nq-tabs nav {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.nq-tabs nav button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--primary);
+  border-radius: 5px 5px 2px 2px;
+}
+.nq-tabs small {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.nq-tools,
+.nq-changes,
+.nq-foot {
+  overflow-x: auto;
+  gap: 5px;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.nq-tools select {
+  max-width: 142px;
+  min-width: 92px;
+}
+.nq-switch {
+  display: flex;
+  gap: 2px;
+  padding-right: 9px;
+  margin-right: 4px;
+  border-right: 1px solid var(--border);
+}
+.nq-search {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.nq-search svg {
+  position: absolute;
+  left: 8px;
+  width: 14px;
+  pointer-events: none;
+  color: var(--text-secondary);
+}
+.nq-search input[type='search'] {
+  padding-left: 28px;
+  width: clamp(148px, 16vw, 260px);
+}
+.nq-changes {
+  background: var(--primary-surface);
+}
+.nq-foot {
+  gap: 15px;
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+}
+.nq-scroll,
+.nq-log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.nq-scroll table {
+  border-spacing: 0;
+  table-layout: fixed;
+  min-width: 100%;
+  font: 12px var(--font-mono);
+}
+.nq-scroll :is(th, td) {
+  padding: 0 10px;
+  height: 33px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  background: var(--bg-elevated);
+  user-select: text;
+}
+.nq-scroll tr[aria-hidden] {
+  height: 0;
+}
+.nq-scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-weight: 600;
+  background: var(--nx-header);
+  cursor: pointer;
+}
+.nq-scroll .fixed {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  box-shadow: 2px 0 var(--nx-line);
+}
+.nq-scroll th.fixed {
+  z-index: 3;
+}
+.nq-scroll .nq-row-index {
+  padding: 0 7px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: default;
+}
+.nq-row-index > div {
+  display: grid;
+  grid-template-columns: 13px 1fr;
+  align-items: center;
+  gap: 5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.nq-row-index input[type='checkbox'] {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  cursor: pointer;
+}
+.nq-scroll td[data-numeric='true'] {
+  text-align: right;
+}
+.nq-scroll td small,
+.nq-scroll .cell-null {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+.nq-scroll tbody tr:hover td {
+  background: var(--bg-surface);
+}
+.nq-scroll tr:is(.changed, .chosen) td {
+  background: var(--bg-selected);
+}
+.nq-scroll tr.deleted td {
+  color: var(--danger);
+  text-decoration: line-through;
+}
+.nq-resize {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 6px;
+  cursor: col-resize;
+}
+.nq-resize:hover {
+  background: var(--primary);
+}
+.nq-empty {
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 28px 0;
+}
+.nq-result .query-result-info {
+  background: var(--bg-app);
+}
+.nq-result .query-result-info dl {
+  min-width: 0;
+}
+.nq-result .query-result-info dt {
+  flex: none;
+  color: var(--text-secondary);
+}
+.nq-result .query-result-info dd {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.nq-log {
+  padding: 10px 14px;
+  color: var(--text-secondary);
+}
+.nq-log article {
+  padding-block: 5px;
+  border-bottom: 1px solid var(--border);
+}
+.nq-summary {
+  flex-wrap: wrap;
+  gap: 15px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+}
+.nq-summary label {
+  margin-left: auto;
+}
+.nq-log-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.nq-log-row .nq-sql {
+  flex: 1;
+  display: block;
+  min-width: 145px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  text-align: left;
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+.nq-error {
+  border-left: 3px solid var(--danger);
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--danger) 8%, var(--bg-elevated));
+  color: var(--text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.nq-error p {
+  margin: 6px 0;
+  color: var(--text-secondary);
+}
+.nq-error b {
+  color: var(--danger);
+}
+.nx-q pre {
+  margin: 6px 0;
+  padding: 10px;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: 12px/1.65 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.nq-menu {
+  position: fixed;
+  width: 204px;
+  z-index: 11000;
+  display: grid;
+  padding: 5px;
+  max-height: calc(100vh - 14px);
+  overflow: auto;
+  background: var(--context-menu-bg);
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+.nq-menu button {
+  display: block;
+  height: 32px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.nq-menu button:hover:not(:disabled) {
+  background: var(--bg-selected);
+}
+.nx-q-dialog {
+  width: min(580px, 94vw);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elevated);
+  border-radius: 13px;
+  border: 1px solid var(--nx-line);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.nx-q-dialog header,
+.nx-q-dialog footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  flex: none;
+}
+.nx-q-dialog header {
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  justify-content: space-between;
+}
+.nx-q-dialog footer {
+  border-top: 1px solid var(--border);
+  background: var(--bg-app);
+  justify-content: flex-end;
+}
+.nx-q-dialog footer button {
+  min-width: 72px;
+  height: 32px;
+}
+.nx-q-dialog section {
+  overflow: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nx-q-dialog section > * {
+  flex-shrink: 0;
+}
+.nx-q-dialog label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.nx-q-dialog label :is(input:not([type='checkbox']), select) {
+  flex: 1;
+}
+.nx-q-dialog img {
+  max-width: 100%;
+}
+.nq-param {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.nq-param code {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.nq-note {
+  color: var(--text-secondary);
+}
+@media (max-width: 920px) {
+  .nq-context,
+  .nq-tools {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .nq-context .query-database-label {
+    display: none;
+  }
+}
+
+.nq-plot {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 14px 12px;
+  overflow: auto;
+}
+.nq-plot > button {
+  align-self: flex-end;
+  color: var(--primary);
+}
+.nq-plot > svg {
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: 160px;
+  min-width: 470px;
+}
+.nq-result .query-chart-types button {
+  padding-inline: 0;
+  font-size: 12px;
+  border-color: var(--nx-line);
+}
+.nq-result .query-chart-types button[aria-pressed='true'] {
+  border-color: var(--primary);
+}
+.nq-schema-tip {
+  padding: 10px 14px;
+  margin: 0;
+  font: 12px/1.6 var(--font-mono);
+  max-height: 220px;
+  overflow: auto;
+}
+.query-toolbar select[aria-label='文件与模板'] {
+  width: 112px;
+}
+.query-toolbar select[aria-label='更多执行范围'] {
+  width: 94px;
+}
+.query-toolbar input[hidden] {
+  display: none;
+}
+.nq-result .query-result-info dl:last-child {
+  grid-column: 1/-1;
+}
+.nq-result .query-result-info dl:last-child dd {
+  font: 12px/1.6 var(--font-mono);
+}
+
+.nq-history {
+  width: min(680px, 94vw);
+  height: min(660px, 82vh);
+}
+.nq-history-search {
+  padding: 14px 18px 8px;
+}
+.nq-history-search input {
+  width: 100%;
+}
+.nq-history section {
+  flex: 1;
+  padding-top: 4px;
+  gap: 8px;
+  scrollbar-gutter: stable;
+}
+.nq-history-meta,
+.nq-history footer nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nq-history-meta span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nq-history-meta button {
+  color: var(--primary);
+}
+.nq-history article pre {
+  max-height: 150px;
+  overflow: auto;
+  margin: 2px 0 0;
+}
+.nq-history footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+}
+.nq-history footer nav {
+  gap: 3px;
+}
+.nq-history footer nav button {
+  min-width: 28px;
+  height: 28px;
+  padding: 3px;
+}
+.nq-history footer nav span {
+  padding: 0 6px;
+}
+@media (max-width: 560px) {
+  .nq-history footer nav {
+    order: 1;
+    width: 100%;
+    justify-content: center;
+  }
+  .nq-history-meta {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .nq-history-meta time {
+    width: 100%;
+  }
+}

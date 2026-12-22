@@ -1,0 +1,142 @@
+.nx-transfer {
+  display: grid;
+  align-content: start;
+  gap: var(--tool-gap);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.nx-transfer-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  margin: 4px 0 10px;
+  list-style: none;
+}
+.nx-transfer-steps li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.nx-transfer-steps li > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  font-size: 13px;
+  border-radius: 50%;
+  background: var(--bg-hover);
+}
+.nx-transfer-steps li:not(:last-child)::after {
+  content: "";
+  width: clamp(54px, 10vw, 142px);
+  height: 2px;
+  background: var(--nx-line);
+  margin: 0 16px 0 7px;
+}
+.nx-transfer-steps li[aria-current], .nx-transfer-steps li.done { color: var(--primary); }
+.nx-transfer-steps [aria-current] > span { background: var(--nx-action); color: white; box-shadow: 0 0 0 4px var(--primary-surface); }
+.nx-transfer-steps .done > span { background: var(--primary-surface); }
+.nx-transfer-steps li.done::after { background: var(--primary-border); }
+.nx-transfer-scope, .nx-transfer-write, .nx-transfer-stats, .nx-transfer-progress header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.nx-transfer-scope strong, .nx-transfer-write strong { font-size: 14px; font-weight: 610; }
+.nx-transfer-scope small { margin-left: auto; }
+.nx-transfer-endpoints, .nx-transfer-path {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: stretch;
+  gap: clamp(10px, 1.3vw, 18px);
+}
+.nx-transfer-direction, .nx-transfer-path > svg { align-self: center; color: var(--primary); font-size: 24px; }
+.nx-transfer-endpoints > section {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-content: start;
+  gap: clamp(12px,1.8vh,20px);
+  padding: clamp(16px,1.7vw,26px);
+}
+.nx-transfer-endpoints .nx-db-title { padding-bottom: 13px; border-bottom: 1px solid var(--border); }
+.nx-transfer-write { padding: 15px var(--tool-gap); justify-content: space-between; }
+.nx-transfer-write > div:first-child { display: grid; gap: 5px; }
+.nx-transfer-write:has(.is-danger[aria-pressed="true"]) small { color: var(--tool-danger); }
+.nx-transfer-path { padding: 14px var(--tool-gap); }
+.nx-transfer-path > div { display: flex; align-items: center; gap: 16px; }
+.nx-transfer-path > div:last-child { padding-left: 10px; }
+.nx-transfer-path .nx-db-title { font-size: 13px; font-weight: 500; color: var(--muted); }
+.nx-transfer-path strong + strong { overflow-wrap: anywhere; font-weight: 600; }
+.nx-transfer .nx-tool-table { max-height: clamp(170px,calc(100vh - 465px),560px); }
+.nx-transfer .nx-tool-table td.nx-tool-name { white-space: normal; overflow-wrap: anywhere; user-select: text; }
+.nx-transfer-warning { cursor: pointer; }
+.nx-transfer-warning input { width: 16px; height: 16px; flex: none; margin: 0; accent-color: var(--tool-danger); }
+.nx-transfer-progress, .nx-transfer-recovery {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 13px;
+  padding: var(--tool-gap);
+}
+.nx-transfer-progress header > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 620;
+}
+.nx-transfer-progress header > strong svg { color: var(--primary); font-size: 22px; }
+.nx-transfer-progress header > span { color: var(--primary); font-weight: 630; }
+.nx-transfer-progress header button { margin-left: auto; }
+.nx-transfer-progress progress {
+  width: 100%;
+  height: 8px;
+  display: block;
+  appearance: none;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  accent-color: var(--primary);
+  background: var(--bg-hover);
+}
+.nx-transfer-progress progress::-webkit-progress-bar { background: var(--bg-hover); }
+.nx-transfer-progress progress::-webkit-progress-value { background: var(--primary); }
+.nx-transfer-current { color: var(--text-secondary); overflow-wrap: anywhere; }
+.nx-transfer-stats { color: var(--muted); font-variant-numeric: tabular-nums; gap: 10px 24px; }
+.nx-transfer-stats b { color: var(--text); font-weight: 600; }
+.nx-transfer-recovery { overflow-wrap: anywhere; border-color: color-mix(in srgb, var(--danger) 50%, var(--border)); }
+.nx-transfer-recovery > strong { color: var(--tool-danger); }
+.nx-transfer-recovery label { display: grid; gap: 8px; }
+.nx-tool-sql {
+  padding: 12px 14px;
+  width: 100%;
+  min-height: 116px;
+  resize: vertical;
+  border: 1px solid var(--nx-line);
+  border-radius: 8px;
+  font: 13px/1.65 var(--font-mono);
+  color: var(--text);
+  background: var(--bg-app);
+}
+
+@media (max-height: 750px) {
+  .nx-toolbox-view[data-tool="transfer"] { --tool-gap: 12px; padding-block: 14px; }
+  .nx-transfer-steps { margin-block: 3px; }
+  .nx-transfer-endpoints > section { padding: 14px; gap: 11px; }
+  .nx-transfer-endpoints .nx-db-title { padding-bottom: 9px; }
+  .nx-transfer-endpoints .nx-tool-field { grid-template-columns: 80px minmax(0, 1fr); align-items: center; }
+  .nx-transfer-write { padding-block: 11px; }
+}
+@container toolbox (max-width: 760px) {
+  .nx-transfer-endpoints, .nx-transfer-path { grid-template-columns: minmax(0,1fr); }
+  .nx-transfer-path > div:last-child { padding: 0; }
+  .nx-transfer-direction, .nx-transfer-path > svg { justify-self: center; transform: rotate(90deg); }
+  .nx-transfer-scope small { width: 100%; }
+  .nx-transfer-steps li:not(:last-child)::after { width: 20px; margin-inline: 2px 10px; }
+}
+

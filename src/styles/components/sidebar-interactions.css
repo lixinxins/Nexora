@@ -1,0 +1,92 @@
+.sidebar-collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 220ms ease-out, opacity 200ms ease-out; }
+.sidebar-collapse.expanded { grid-template-rows: 1fr; opacity: 1; }
+.sidebar-collapse > div { min-height: 0; overflow: hidden; }
+.connections-panel mark { background: #ffe47a; color: #312700; border-radius: 2px; padding: 0; }
+.sidebar-search-container { position: relative; flex-shrink: 0; z-index: 20; }
+.sidebar-search-container .connection-search { margin-bottom: 8px; }
+.sidebar-search-container .connection-search input { min-width: 0; }
+.connection-search button { width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; }
+.connection-search button:hover { color: var(--text); background: var(--bg-hover); }
+.sidebar-search-history { position: absolute; left: 12px; right: 12px; top: calc(100% - 4px); padding: 6px; border: 1px solid var(--border); border-radius: 9px; background: var(--context-menu-bg); box-shadow: var(--shadow-lg); }
+.sidebar-search-history > small { display: block; padding: 4px 6px; font-size: 10px; color: var(--muted); }
+.sidebar-search-history > div { display: flex; border-radius: 5px; }
+.sidebar-search-history > div:hover { background: var(--bg-hover); }
+.sidebar-search-history button { display: flex; align-items: center; gap: 7px; min-width: 0; height: 28px; border: 0; padding: 0 6px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 11px; cursor: pointer; }
+.sidebar-search-history button:first-child { flex: 1; }
+.sidebar-search-history button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-search-history button svg { width: 13px; flex-shrink: 0; }
+.sidebar-search-empty { padding: 14px 10px 20px; text-align: center; color: var(--muted); font-size: 12px; }
+.sidebar-search-empty button, .sidebar-environment-filter { border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; background: var(--context-menu-bg); color: var(--primary); font-size: 11px; cursor: pointer; }
+.sidebar-environment-filter { display: flex; align-items: center; gap: 8px; margin: 0 12px 8px; align-self: flex-start; }
+.sidebar-environment-filter svg { width: 12px; height: 12px; }
+.connection-row-container, .tree-row-container { position: relative; }
+.connections-panel .connection-quick-actions { display: none; }
+.connections-panel .connection-item.selected, .connections-panel .tree-root.selected, .connections-panel .tree-schema.selected { background: color-mix(in srgb, var(--primary) 10%, var(--bg-app)); border-color: color-mix(in srgb, var(--primary) 24%, transparent); box-shadow: inset 3px 0 0 var(--primary); }
+.connections-panel .connection-item.failed { background: color-mix(in srgb, var(--danger) 7%, var(--bg-app)); box-shadow: inset 3px 0 0 var(--danger); }
+.connection-item.connecting { cursor: progress; }
+.connection-pending-label, .connection-error-label { margin-left: 5px; color: var(--primary); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.connection-error-label { max-width: 95px; color: var(--danger); cursor: help; }
+.connection-state { flex-shrink: 0; transition: background 200ms ease, box-shadow 200ms ease, transform 150ms ease; }
+.connection-item:hover .connection-state.online { transform: scale(1.15); }
+.connection-state.online { animation: sidebar-connected 350ms ease-out; }
+.connection-state.error { background: var(--danger); box-shadow: 0 0 5px color-mix(in srgb, var(--danger) 35%, transparent); }
+.connection-state.pending { width: 12px; height: 12px; background: transparent; box-shadow: none; color: var(--primary); }
+.connection-state.pending svg { display: block; width: 12px; height: 12px; animation: database-load-spin .75s linear infinite; }
+.connection-env-badge { flex-shrink: 0; cursor: pointer; }
+/* 列表拖动用于排序或移动，名称与整行使用相同的指针。 */
+.connections-panel .connection-list,
+.connections-panel .connection-list button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.connection-list :is(.sidebar-selectable-name, .tree-name, .tree-label, mark) {
+  cursor: inherit;
+}
+.connection-list :is(input, textarea, [contenteditable="true"], pre, code) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.connection-latency-tag { flex-shrink: 0; }
+.connections-panel .sidebar-toolbar { display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-top: 1px solid var(--border); background: var(--context-menu-bg); flex-shrink: 0; }
+.sidebar-toolbar button { width: 29px; height: 29px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.sidebar-toolbar button:hover, .sidebar-toolbar button[aria-pressed='true'] { color: var(--primary); background: var(--bg-hover); }
+.sidebar-toolbar button:disabled { opacity: .5; cursor: wait; }
+.sidebar-toolbar svg { width: 16px; height: 16px; }
+.sidebar-toolbar select { flex: 1; min-width: 60px; height: 28px; padding: 0 3px; border: 1px solid var(--border); border-radius: 5px; background: var(--context-menu-bg); color: var(--text-secondary); font-size: 11px; }
+.connections-panel.compact .connection-item { height: 40px; }
+.connections-panel.compact .database-icon { width: 24px; height: 24px; flex-basis: 24px; }
+.connections-panel.compact .connection-copy { gap: 0; }
+.connections-panel.compact .tree-row { height: 25px; min-height: 25px; }
+.connections-panel :is(button, [role='button']):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.connections-panel button:active:not(:disabled) { transform: scale(.98); }
+.connections-panel .database-load-spinner { animation: database-load-spin .75s linear infinite; }
+.connection-context-menu.sidebar-popup-menu { max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; z-index: 2000; }
+.connection-context-menu.sidebar-popup-submenu { z-index: 2001; }
+.sidebar-popup-menu button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; background: var(--bg-hover); }
+@keyframes sidebar-connected { 50% { transform: scale(1.45); } }
+@media (prefers-reduced-motion: reduce) {
+  .connection-state.online { animation: none; }
+  .connections-panel button:active:not(:disabled) { transform: none; }
+}
+
+/* The menu is portaled outside the sidebar so scrolling the tree cannot clip it. */
+.connection-context-menu.sidebar-popup-menu {
+  width: 216px;
+  box-sizing: border-box;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--context-menu-bg);
+  animation: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.sidebar-popup-menu button { height: 30px; gap: 9px; padding: 0 9px; border-radius: 5px; }
+.sidebar-popup-menu .context-menu-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-popup-menu button[aria-expanded='true'] { color: var(--primary); background: var(--bg-hover); }
+.sidebar-popup-menu .context-menu-divider { margin: 4px 5px; }
+.sidebar-popup-menu .menu-color { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+.connections-panel[data-menu-open] [data-context-target] {
+  background: color-mix(in srgb, var(--primary) 13%, var(--bg-app));
+  box-shadow: inset 3px 0 var(--primary);
+  color: var(--text);
+}

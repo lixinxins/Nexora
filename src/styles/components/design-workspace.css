@@ -1,0 +1,1079 @@
+.table-designer.nd {
+  container: design / inline-size;
+  --nd-pad: var(--nx-gutter, 16px);
+  --nd-soft: color-mix(in srgb, var(--border) 62%, var(--bg-elevated));
+  --nd-hover: color-mix(in srgb, var(--primary) 4%, var(--bg-elevated));
+  --nd-selected: color-mix(in srgb, var(--primary) 9%, var(--bg-elevated));
+  background: var(--bg-elevated);
+  font-size: 13px;
+}
+.nd fieldset,
+.nd-body,
+.nd-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.nd fieldset {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  min-inline-size: 0;
+}
+.nd-bar,
+.nd-source,
+.nd-identity,
+.nd-actions,
+.nd-tools,
+.nd-tool-group,
+.nd-line,
+.nd-tabs,
+.nd-body,
+.nd-default,
+.nd-name,
+.nd-move,
+.nd label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.nd-bar,
+.nd-tools,
+.nd-tabs,
+.nd-warning {
+  flex: none;
+  padding: 8px var(--nd-pad);
+  background: var(--bg-elevated);
+}
+.nd-bar,
+.nd-identity,
+.nd-tools,
+.nd-line {
+  flex-wrap: wrap;
+}
+.nd .nd-head {
+  flex-wrap: nowrap;
+  min-height: 64px;
+  gap: clamp(14px, 1.6cqw, 28px);
+  padding-block: 11px;
+}
+.nd-source {
+  gap: 10px;
+  max-width: min(25%, 340px);
+}
+.nd-source .nd-db-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--primary-surface);
+  color: var(--primary);
+}
+.nd-db-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.nd-source > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.nd-source strong,
+.nd-source small,
+.nd-bar > span,
+.nd-line strong {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.nd-source strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.nd-source small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.nd-identity {
+  flex: 1;
+  max-width: 810px;
+  gap: 18px;
+  flex-wrap: nowrap;
+  border-left: 1px solid var(--border);
+  padding-left: clamp(14px, 1.6cqw, 28px);
+}
+.nd label {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.nd-identity label {
+  flex: 1 1 0;
+  gap: 9px;
+  font-weight: 550;
+  font-size: 12px;
+}
+.nd-identity label:last-child {
+  flex-grow: 1.5;
+}
+.nd label > input:not([type='checkbox']) {
+  flex: 1;
+}
+.nd-identity label input:not([type='checkbox']) {
+  background: var(--bg-app);
+  height: 33px;
+  font-size: 13px;
+  font-weight: 400;
+  padding-inline: 10px;
+  border-color: var(--border);
+}
+.nd-identity label:first-child input {
+  font-weight: 550;
+}
+.nd input::placeholder,
+.nd textarea::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+.nd-actions {
+  flex: none;
+  margin-left: auto;
+  gap: 2px;
+}
+.nd-actions button,
+.nd-tools button {
+  height: 31px;
+  font-weight: 550;
+  font-size: 12px;
+}
+.nd-actions button.nq-primary {
+  min-height: 33px;
+  padding-inline: 14px;
+}
+.nd-divider {
+  height: 16px;
+  flex: none;
+  width: 1px;
+  background: var(--border);
+  margin-inline: 6px;
+}
+.nd-actions .nd-divider {
+  margin-inline: 7px 11px;
+}
+.nd footer.nd-bar {
+  min-height: 39px;
+  padding-block: 5px;
+  gap: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+}
+.nd footer.nd-bar .nd-error {
+  max-width: 52%;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nd footer.nd-bar button:last-child {
+  color: var(--primary);
+}
+.nd .nd-error,
+.nd-review .nd-error,
+.nd-diff .nd-error {
+  color: var(--danger);
+}
+.nd-warning {
+  color: var(--warning);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.nd-tabs {
+  overflow-x: auto;
+  gap: clamp(12px, 1.6cqw, 28px);
+  padding-block: 0;
+  min-height: 39px;
+  border-bottom: 1px solid var(--border);
+}
+.nd .nd-tabs button {
+  height: 39px;
+  gap: 7px;
+  border: 0;
+  border-radius: 0;
+  padding-inline: 3px;
+  border-bottom: 2px solid transparent;
+  font-weight: 550;
+  font-size: 13px;
+}
+.nd .nd-tabs button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--primary);
+}
+.nd .nd-tabs button[aria-pressed='true'] {
+  background: transparent;
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+  font-weight: 650;
+}
+.nd-tabs span {
+  font-weight: 550;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  min-width: 19px;
+  line-height: 18px;
+  border-radius: 6px;
+  padding-inline: 5px;
+  background: var(--bg-surface);
+  color: var(--muted);
+}
+.nd-tabs button[aria-pressed='true'] span {
+  background: var(--primary-surface);
+  color: var(--primary);
+}
+.nd-tools {
+  gap: 8px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+.nd-tool-group {
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.nd-tools .nd-add,
+.nd-tools .nd-add:hover:not(:disabled) {
+  padding-inline: 11px;
+  color: var(--primary);
+  border-color: var(--primary-border);
+  background: var(--nd-selected);
+  margin-right: 5px;
+  font-weight: 600;
+}
+.nd-tools .nd-add:hover:not(:disabled) {
+  background: var(--primary-surface);
+}
+.nd-tool-group button[title] {
+  padding-inline: 7px;
+}
+.nd-field-views {
+  margin-left: auto;
+  gap: 7px;
+}
+.nd-search,
+.nd-choice {
+  position: relative;
+  min-width: 0;
+}
+.nd .nd-search input[type='search'] {
+  width: clamp(180px, 17cqw, 264px);
+  padding-left: 30px;
+  height: 31px;
+  background: var(--bg-app);
+  border-color: var(--border);
+  font-size: 12px;
+}
+.nd-search svg,
+.nd-choice svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--muted);
+  height: 14px;
+  width: 14px;
+}
+.nd-search svg {
+  left: 10px;
+}
+.nd-choice svg {
+  right: 8px;
+  width: 12px;
+}
+.nd .nd-choice select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-right: 25px;
+}
+.nd-tools .nd-choice select {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 550;
+  height: 31px;
+}
+.nd-tools .nd-choice select:hover {
+  background: var(--bg-surface);
+}
+.nd-muted,
+.nd small,
+.nd-options p,
+.nd-preview p {
+  color: var(--text-secondary);
+}
+.nd-body {
+  position: relative;
+  align-items: stretch;
+  gap: 0;
+}
+.nd-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 42px;
+}
+.nd-scroll > p,
+.nd > p {
+  padding: 14px var(--nd-pad);
+}
+.nd-fields {
+  --nd-rowno: 56px;
+  --nd-name: clamp(174px, 20cqw, 316px);
+  --nd-type: clamp(148px, 14cqw, 232px);
+  --nd-flag: clamp(59px, 4.5cqw, 76px);
+  --nd-value: clamp(230px, 19cqw, 310px);
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  font-size: 13px;
+  min-width: calc(
+    var(--nd-rowno) + var(--nd-name) + var(--nd-type) + var(--nd-extra) + var(--nd-flag) + var(--nd-flag) +
+      var(--nd-flag) + var(--nd-value) + 146px
+  );
+}
+.nd-number-col {
+  width: var(--nd-rowno);
+}
+.nd-name-col {
+  width: var(--nd-name);
+}
+.nd-type-col {
+  width: var(--nd-type);
+}
+.nd-flag-col {
+  width: var(--nd-flag);
+}
+.nd-default-col {
+  width: var(--nd-value);
+}
+.nd-fields :is(th, td) {
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--nd-soft);
+  text-align: center;
+  background: var(--bg-elevated);
+  padding: 4px 6px;
+  height: 40px;
+}
+.nd-fields :is(th, td):last-child {
+  border-right: 0;
+}
+.nd-fields th {
+  height: 35px;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  font-size: 12px;
+  background: var(--nx-header);
+  color: var(--text-secondary);
+  font-weight: 600;
+  padding-inline: 6px;
+}
+.nd-fields th:is(:nth-child(2), :nth-child(3), :nth-last-child(2), :last-child) {
+  text-align: left;
+  padding-left: 15px;
+}
+.nd-fields tr:hover td {
+  background: var(--nd-hover);
+}
+.nd-fields tr[aria-selected='true'] td {
+  background: var(--nd-selected);
+}
+.nd-fields :is(td, th):nth-child(-n + 2) {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+.nd-fields :is(td, th):nth-child(2) {
+  left: var(--nd-rowno);
+  text-align: left;
+}
+.nd-fields th:nth-child(-n + 2) {
+  z-index: 4;
+}
+.nd-fields tr[aria-selected='true'] td:first-child {
+  box-shadow: inset 3px 0 var(--primary);
+}
+.nd-fields tr[data-state='new'] td:first-child {
+  box-shadow: inset 3px 0 var(--success);
+}
+.nd-fields tr[data-state='modified'] td:first-child {
+  box-shadow: inset 3px 0 var(--primary);
+}
+.nd-fields tr[data-state='error'] td:first-child {
+  box-shadow: inset 3px 0 var(--danger);
+}
+.nd-move {
+  position: relative;
+  justify-content: center;
+  cursor: grab;
+  color: var(--muted);
+  font: 12px var(--font-mono);
+  user-select: none;
+}
+.nd-move svg {
+  position: absolute;
+  left: -3px;
+  height: 14px;
+  width: 12px;
+  opacity: 0;
+}
+.nd-fields tr:hover .nd-move svg {
+  opacity: 1;
+}
+.nd-fields tr[aria-selected='true'] .nd-move {
+  color: var(--primary);
+}
+.nd-name {
+  position: relative;
+}
+.nd-name:has(svg) input:not([type='checkbox']) {
+  padding-right: 30px;
+}
+.nd-name svg {
+  position: absolute;
+  right: 9px;
+  color: var(--warning);
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+}
+.nd-fields .nd-name input:not([type='checkbox']) {
+  font-weight: 550;
+}
+.nd-fields input:not([type='checkbox']),
+.nd-fields select {
+  width: 100%;
+  border-color: transparent;
+  background: transparent;
+  min-height: 30px;
+  height: 30px;
+  padding-block: 3px;
+  text-overflow: ellipsis;
+}
+.nd-fields input[aria-label='字段注释']:not(:focus)::placeholder {
+  opacity: 0;
+}
+.nd-fields .searchable-select-input input:not([type='checkbox']) {
+  color: var(--primary);
+  font: 500 12px var(--font-mono);
+}
+.nd .searchable-select-input input {
+  padding-right: 26px;
+  height: 30px;
+}
+.nd .searchable-select.open input {
+  padding-left: 28px;
+}
+.nd .searchable-select-input :is(.select-caret, .select-search-icon) {
+  top: 8px;
+}
+.nd-fields .select-caret,
+.nd-fields .nd-choice svg {
+  opacity: 0.5;
+}
+.nd-fields td:hover :is(.select-caret, .nd-choice svg) {
+  opacity: 1;
+}
+.nd-fields input.nd-size {
+  text-align: center;
+}
+.nd-fields input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.nd-fields :disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.nd-fields small {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+.nd-default {
+  gap: 4px;
+}
+.nd .nd-default select {
+  min-width: 102px;
+  max-width: 138px;
+  width: 100%;
+}
+.nd .nd-default input {
+  min-width: 0;
+  width: 96px;
+  flex: 1;
+}
+.nd-default .nd-choice {
+  flex: none;
+}
+.nd-fields .nd-default[data-empty='true'] .nd-choice {
+  width: 100%;
+}
+.nd-fields .nd-default[data-empty='true'] select {
+  max-width: none;
+  color: var(--muted);
+}
+.nd-fields tr:not(:hover):not([aria-selected='true']) .nd-default[data-empty='true'] svg {
+  opacity: 0;
+}
+.nd .nd-choice select:disabled {
+  cursor: default;
+}
+.nd-fields input[type='checkbox']:disabled {
+  cursor: default;
+}
+.nd-field-tools .nd-tool-group button[aria-pressed='true'] {
+  color: var(--primary);
+  background: var(--nd-selected);
+}
+.nd-fields :is(select, input:not([type='checkbox'])):hover:not(:disabled) {
+  border-color: var(--nx-line);
+  background: var(--bg-elevated);
+}
+.nd :is(select, input:not([type='checkbox']), textarea):focus-visible {
+  outline: 0;
+  background: var(--bg-elevated);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-surface);
+}
+.nd input[aria-invalid='true']:not([type='checkbox']) {
+  border-color: var(--danger);
+}
+.nd-props {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 290px;
+  flex: none;
+  overflow: auto;
+  background: var(--bg-elevated);
+  border-left: 1px solid var(--nx-line);
+  padding: 14px;
+}
+.nd-props label,
+.nd-props > div:not(.nd-line) {
+  display: grid;
+  gap: 6px;
+  flex: none;
+}
+.nd-props button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nd-options,
+.nd-preview {
+  padding: 16px var(--nd-pad);
+}
+.nd-options label {
+  max-width: 680px;
+  display: grid;
+  grid-template-columns: 98px 1fr;
+  margin-block: 14px;
+}
+.nd-options h3,
+.nd-preview h3 {
+  margin: 8px 0 12px;
+}
+/* The overview and the selected definition scroll independently. */
+.nd-object-tools {
+  gap: 9px;
+}
+.nd-object-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nd-key-scroll {
+  scroll-padding-left: calc(56px + clamp(174px, 20cqw, 316px));
+}
+.nd-key-grid {
+  min-width: 540px;
+}
+.nd-key-grid[data-kind='foreignKeys'] {
+  min-width: calc(var(--nd-rowno) + var(--nd-name) + 824px);
+}
+.nd-key-grid .nd-index-type {
+  width: clamp(138px, 18cqw, 240px);
+}
+.nd-key-grid .nd-rule-col {
+  width: 198px;
+}
+.nd-key-grid th:not(:first-child) {
+  text-align: left;
+  padding-left: 15px;
+}
+.nd-key-grid td:first-child {
+  font: 12px var(--font-mono);
+  color: var(--muted);
+  cursor: pointer;
+}
+.nd-key-grid td:first-child svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+.nd-key-grid tr[aria-selected='true'] td:first-child {
+  color: var(--primary);
+}
+.nd-key-grid td:nth-child(2) input:not([type='checkbox']) {
+  font-weight: 550;
+}
+.nd-key-grid td .nd-choice select {
+  font-size: 12px;
+}
+.nd-key-grid .nd-implicit {
+  display: block;
+  text-align: left;
+  padding-left: 9px;
+  color: var(--muted);
+}
+.nd .nd-field-cell {
+  width: 100%;
+  min-height: 30px;
+  padding: 2px 3px 2px 8px;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text);
+}
+.nd .nd-field-cell:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--nx-line);
+}
+.nd .nd-field-cell svg {
+  flex: none;
+  width: 24px;
+  height: 22px;
+  padding: 2px;
+  color: var(--text-secondary);
+  border-radius: 4px;
+  background: var(--bg-surface);
+}
+.nd .nd-field-cell:hover svg,
+.nd .nd-field-cell:focus-visible svg {
+  color: var(--primary);
+  background: var(--primary-surface);
+}
+.nd .nd-new-key {
+  position: sticky;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  padding-left: 19px;
+  gap: 12px;
+  justify-content: flex-start;
+  color: var(--primary);
+  border-bottom: 1px dashed var(--border);
+  border-radius: 0;
+}
+.nd-no-match {
+  position: sticky;
+  left: 0;
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.nd-no-match button {
+  margin-left: 6px;
+  color: var(--primary);
+}
+.nd-key-message {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  padding: 8px var(--nd-pad);
+  font-size: 12px;
+  color: var(--warning);
+  overflow-wrap: anywhere;
+}
+.nd-key-message svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.nd-key-overlay ~ .searchable-options.floating {
+  z-index: 12001;
+}
+.nd-key-dialog {
+  width: min(710px, 94vw);
+  font-size: 13px;
+}
+.nd-key-dialog header span,
+.nd-field-cell span,
+.nd-field-options :is(span, small),
+.nd-index-part strong {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.nd-key-dialog :is(header, footer) span {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.nd-key-dialog header strong {
+  flex: none;
+}
+.nd-index-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  height: clamp(224px, 45vh, 420px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.nd-field-bank,
+.nd-index-order {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.nd-field-bank {
+  border-right: 1px solid var(--border);
+}
+.nd-index-editor .nd-search,
+.nd-index-editor h4 {
+  display: flex;
+  align-items: center;
+  padding: 7px 12px;
+  margin: 0;
+  height: 46px;
+  flex: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-size: 12px;
+}
+.nd-index-editor .nd-search svg {
+  left: 20px;
+}
+.nd-index-editor .nd-search input[type='search'] {
+  padding-left: 27px;
+  height: 30px;
+  width: 100%;
+}
+.nd-field-options,
+.nd-parts {
+  overflow: auto;
+  flex: 1;
+  overscroll-behavior: contain;
+}
+.nd-field-options label,
+.nd-index-part {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  min-height: 39px;
+  border-bottom: 1px solid var(--border);
+}
+.nd-field-options label {
+  cursor: pointer;
+}
+.nd-field-options label:hover {
+  background: var(--bg-hover);
+}
+.nd-field-options label:has(:checked) {
+  color: var(--primary);
+  background: var(--primary-surface);
+}
+.nd-field-options input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.nd-field-options small {
+  margin-left: auto;
+  max-width: 42%;
+  color: var(--muted);
+  font: 11px var(--font-mono);
+}
+.nd-index-editor p {
+  padding: 16px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.nd-index-part strong {
+  font-weight: 550;
+  flex: 1;
+}
+.nd-key-dialog .nd-direction {
+  color: var(--primary);
+  font-size: 12px;
+  padding-inline: 5px;
+}
+.nd-order {
+  display: flex;
+  align-items: center;
+}
+.nd-order button {
+  width: 26px;
+  min-height: 26px;
+  padding: 0;
+}
+.nd-key-dialog .nd-order button[title^='移除']:hover {
+  color: var(--danger);
+}
+.nd-target-table {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.nd-key-dialog .searchable-select {
+  min-width: 0;
+}
+.nd-key-dialog .searchable-select-input input:not([type='checkbox']) {
+  height: 32px;
+  padding-right: 30px;
+}
+.nd-key-dialog .searchable-select.open input:not([type='checkbox']) {
+  padding-left: 32px;
+}
+.nd-key-dialog .searchable-select-input svg {
+  top: 9px;
+}
+.nd-key-fields {
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 16px;
+}
+.nd-key-fields h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+  margin: 0;
+}
+.nd-key-fields h4 span,
+.nd-ordinal {
+  background: var(--bg-surface);
+  border-radius: 5px;
+  min-width: 21px;
+  padding: 3px 5px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 550;
+}
+.nd-key-fields .nd-add-pair {
+  margin-left: auto;
+  color: var(--primary);
+  font-size: 12px;
+  padding: 1px 5px;
+  min-height: 24px;
+}
+.nd-map-position {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+.nd-map-head,
+.nd-map-pickers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+}
+.nd-map-head {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.nd-map-head span:last-child {
+  grid-column: 3;
+}
+.nd-map-pickers > svg {
+  justify-self: center;
+  width: 15px;
+  height: 15px;
+  color: var(--primary);
+}
+
+@container design (max-width: 790px) {
+  .nd-object-tools .nd-object-count {
+    display: none;
+  }
+}
+@container design (max-width: 640px) {
+  .nd-key-scroll {
+    scroll-padding-left: 56px;
+  }
+}
+@media (max-width: 610px) {
+  .nd-index-editor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    height: 55vh;
+  }
+  .nd-field-bank {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+.nd-diff {
+  border: 1px solid var(--nx-line);
+  background: var(--bg-elevated);
+  border-radius: 7px;
+  user-select: text;
+}
+.nd-diff > div {
+  display: grid;
+  grid-template-columns: 114px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.nd-diff > div:last-child {
+  border-bottom: 0;
+}
+.nd-diff strong {
+  color: var(--primary);
+}
+.nd-preview pre,
+.nd-review pre {
+  font: 13px/1.7 var(--font-mono);
+  padding: 14px;
+  background: var(--bg-surface);
+}
+.nd-preview pre {
+  margin: 14px 0;
+}
+.nd-overlay {
+  z-index: 12000;
+}
+.nd-review {
+  width: min(780px, 94vw);
+}
+.nd-review pre,
+.nd-review .nd-diff {
+  max-height: 26vh;
+  overflow: auto;
+}
+
+@container design (max-width:1080px) {
+  .nd-actions button:not(.nq-primary) span {
+    display: none;
+  }
+  .nd-props {
+    position: absolute;
+    z-index: 6;
+    right: 0;
+    inset-block: 0;
+    max-width: 95%;
+    box-shadow: var(--shadow-lg);
+  }
+  .nd-tools button {
+    padding-inline: 6px;
+  }
+  .nd-tabs {
+    gap: 12px;
+  }
+  .nd-identity {
+    gap: 10px;
+  }
+  .nd-source {
+    max-width: 24%;
+  }
+}
+@container design (max-width:860px) {
+  .nd .nd-head {
+    flex-wrap: wrap;
+    row-gap: 9px;
+  }
+  .nd-source {
+    max-width: calc(100% - 244px);
+  }
+  .nd-identity {
+    flex: 1 1 100%;
+    order: 3;
+    border: 0;
+    padding-left: 0;
+  }
+  .nd-tools.nd-field-tools {
+    gap: 5px;
+  }
+  .nd-field-views {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+  .nd-field-views .nd-search {
+    flex: 1;
+  }
+  .nd .nd-search input[type='search'] {
+    width: 100%;
+  }
+}
+@container design (max-width:640px) {
+  .nd-source {
+    max-width: 100%;
+    flex: 1 1 135px;
+  }
+  .nd-actions {
+    gap: 0;
+  }
+  .nd-actions button {
+    padding-inline: 5px;
+  }
+  .nd-identity {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .nd-identity label {
+    flex-basis: 150px;
+  }
+  .nd-fields :is(td, th):nth-child(2) {
+    position: static;
+  }
+  .nd-fields th:nth-child(2) {
+    position: sticky;
+    left: auto;
+    z-index: 3;
+  }
+  .nd .nd-tabs {
+    gap: 9px;
+  }
+  .nd .nd-tabs button {
+    font-size: 12px;
+  }
+  .nd .nd-tool-group {
+    gap: 2px;
+  }
+  .nd-tools .nd-divider {
+    margin-inline: 2px;
+  }
+  .nd footer.nd-bar {
+    gap: 5px;
+  }
+}

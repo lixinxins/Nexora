@@ -1,0 +1,113 @@
+.nx-q-dialog.nt-maintenance {
+  width: min(680px, 94vw);
+  max-height: 90vh;
+  line-height: 1.6;
+}
+.nt-maintenance header strong,
+.nt-maintenance-target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nt-maintenance header svg,
+.nt-maintenance-target b {
+  color: var(--primary);
+}
+.nt-maintenance-target b {
+  flex: none;
+  background: var(--primary-surface);
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+.nt-maintenance p,
+.nt-maintenance pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.nt-maintenance section {
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  font-size: 13px;
+}
+.nt-maintenance-impact,
+.nt-maintenance-result span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.nt-maintenance pre,
+.nt-maintenance-result {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-app);
+}
+.nt-maintenance pre {
+  font: 13px/1.6 var(--font-mono);
+}
+.nt-maintenance-result {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  border-left: 3px solid var(--tone, var(--primary));
+}
+.nt-maintenance-result p {
+  grid-column: 1 / -1;
+}
+.nt-maintenance [data-tone='success'] { --tone: var(--success); }
+.nt-maintenance [data-tone='error'] { --tone: var(--danger); }
+.nt-maintenance [data-tone='warning'] { --tone: var(--warning); }
+.nt-maintenance td[data-tone],
+.nt-maintenance-result strong {
+  color: var(--tone, var(--text));
+  font-weight: 650;
+}
+.nt-maintenance-target .nt-production { color: var(--danger); }
+.nt-maintenance-details {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: auto;
+}
+.nt-maintenance table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+.nt-maintenance th,
+.nt-maintenance td {
+  padding: 8px 10px;
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+.nt-maintenance th {
+  background: var(--bg-app);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.nt-maintenance td { border-top: 1px solid var(--border); }
+.nt-maintenance td:last-child { width: 50%; }
+.nt-maintenance-task {
+  position: fixed;
+  right: 18px;
+  bottom: 36px;
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  background: var(--bg-elevated);
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 13px;
+}
+.nt-maintenance-task span {
+  max-width: min(32vw, 230px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
