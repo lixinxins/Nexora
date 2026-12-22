@@ -9,6 +9,10 @@ Nexora 面向需要在数据库、服务器和项目文档之间切换的开发�
 
 桌面应用基于 **Tauri 2、Rust 和 React 19**。想先熟悉界面，可以在浏览器中运行内置示例库，无需准备数据库服务器。
 
+![在 SQL 编辑器中按已完成订单总额查询前十名客户](docs/screenshots/query.png)
+
+这条 SQL 只统计已完成的订单，按订单总额列出前十名客户。编辑器下方同时显示订单数、总额和平均金额。
+
 ## 下载与安装
 
 | 平台 | v0.1.0 安装包 | 安装说明 |
@@ -18,6 +22,20 @@ Nexora 面向需要在数据库、服务器和项目文档之间切换的开发�
 | Debian / Ubuntu x64 | [DEB 软件包](https://github.com/lixinxins/Nexora/releases/download/v0.1.0/Nexora_0.1.0_amd64.deb) | 在下载目录执行 `sudo apt install ./Nexora_0.1.0_amd64.deb`。需要发行版提供 WebKitGTK 4.1 和 OpenSSL 3。 |
 
 安装前请对照 [SHA-256 校验值](https://github.com/lixinxins/Nexora/releases/download/v0.1.0/SHA256SUMS.txt) 检查文件。Windows 和 Linux 版本由交叉编译生成，已核对包内文件，尚未在对应系统上实机安装验证。
+
+## 界面预览
+
+截图来自浏览器模拟模式，使用内置示例库和模拟主机。点击图片可查看原图。
+
+| **浏览订单明细**<br>[![浏览订单明细](docs/screenshots/orders.png)](docs/screenshots/orders.png)<br>打开 `orders` 表，按状态区分已完成、处理中和待付款的订单。 | **把查询结果画成图表**<br>[![把查询结果画成图表](docs/screenshots/chart.png)](docs/screenshots/chart.png)<br>按天汇总订单金额，切换到「图表」比较每日变化，可导出 SVG。 |
+| --- | --- |
+| **查找表之间的关系**<br>[![查找表之间的关系](docs/screenshots/er.png)](docs/screenshots/er.png)<br>在工具箱生成 ER 图，查看 `tasks.project_id` 如何关联到 `projects.id`。 | **同时查看终端和文件**<br>[![同时查看终端和文件](docs/screenshots/ssh.png)](docs/screenshots/ssh.png)<br>在模拟终端运行 `pwd` 和 `ls`，打开右侧「文件」面板核对目录内容。 |
+
+**把查询整理成核对手册**
+
+[![把查询整理成核对手册](docs/screenshots/markdown.png)](docs/screenshots/markdown.png)
+
+用 Markdown 记录统计口径、字段含义和 SQL。分栏模式下可直接预览表格，并从代码块将 SQL 发送到查询编辑器。
 
 ## 可以用它做什么
 
