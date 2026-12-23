@@ -1,12 +1,19 @@
 import { getPreference } from '../../stores/usePreferences'
 import { useEffect, useRef, useState } from 'react'
+import { buildPairs, checkPairs } from './transfer-plan.js'
 import { backend } from '@/services/backend'
 
-export function useDataTransfer({ source, target, single, clearTarget, loadTables, onBusyChange }) {
+export function useDataTransfer({
+  source,
+  target,
+  selected,
+  mapping,
+  loadTables,
+  onBusyChange,
+}) {
   const { connectionId: sourceConnectionId, databaseName: sourceDatabaseName } = source
   const { connectionId: targetConnectionId, databaseName: targetDatabaseName } = target
-  const sourceTableName = single ? source.tableName : ''
-  const effectiveTargetTable = single ? target.tableName || sourceTableName : ''
+  const [checked, setChecked] = useState(0)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -25,21 +32,29 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
   }, [busy, onBusyChange])
   const sameDatabase = Boolean(
     sourceConnectionId &&
-    sourceDatabaseName &&
-    sourceConnectionId === targetConnectionId &&
-    sourceDatabaseName === targetDatabaseName && source.schemaName === target.schemaName
+      sourceDatabaseName &&
+      sourceConnectionId === targetConnectionId &&
+      sourceDatabaseName === targetDatabaseName &&
+      source.schemaName === target.schemaName
   )
 
-  const conflict = sameDatabase && (!single || (sourceTableName && sourceTableName === effectiveTargetTable))
-  const ready =
-    source.ready && target.ready && !conflict && (!single || (source.table && (!target.tableName || target.table)))
+  const conflict =
+    sameDatabase &&
+    !(
+      selected.size === 1 &&
+      mapping?.target &&
+      selected.has(mapping.source) &&
+      mapping.target !== mapping.source
+    )
+  const ready = source.ready && target.ready
 
   /** 按源表结构在目标库建表（不含外键，避免跨库引用顺序问题） */
   const createTargetTable = async (pair) => {
     const definition = await backend.tables.getDefinition(
       Number(sourceConnectionId),
       sourceDatabaseName,
-      pair.sourceTable, source.schemaName
+      pair.sourceTable,
+      source.schemaName
     )
     if (!definition.success || !definition.columns?.length)
       return { success: false, message: definition.message || '无法读取源表结构' }
@@ -55,7 +70,7 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
       'BLOB',
       'MEDIUMBLOB',
       'LONGBLOB',
-      'JSON'
+      'JSON',
     ])
     const numericTypes = new Set([
       'TINYINT',
@@ -67,12 +82,13 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
       'FLOAT',
       'DOUBLE',
       'BIT',
-      'YEAR'
+      'YEAR',
     ])
     const validTemporalDefault = /^(CURRENT_TIMESTAMP(\(\d\))?|\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}:\d{2})?)$/i
     // 时间列的小数秒精度只存在于 typeDefinition（如 timestamp(3)），取出填入 length 以免建表丢失精度
     const temporalPrecision = (column) => {
-      if (column.type !== 'TIMESTAMP' && column.type !== 'DATETIME' && column.type !== 'TIME') return column.length
+      if (column.type !== 'TIMESTAMP' && column.type !== 'DATETIME' && column.type !== 'TIME')
+        return column.length
       if (/^\d$/.test(column.length) && Number(column.length) > 0) return column.length
       const matched = /\((\d)\)$/.exec(column.typeDefinition ?? '')
       return matched && Number(matched[1]) > 0 ? matched[1] : ''
@@ -93,7 +109,7 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
         length:
           temporalPrecision(column) ||
           (sizedTypes.has(column.type) ? '255' : column.type === 'DECIMAL' ? '10' : ''),
-        decimals: column.decimals || (column.type === 'DECIMAL' ? '0' : '')
+        decimals: column.decimals || (column.type === 'DECIMAL' ? '0' : ''),
       }
     })
     const created = await backend.tables.create({
@@ -101,41 +117,47 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
       databaseName: targetDatabaseName,
       schemaName: target.schemaName,
       tableName: pair.targetTable,
+      rebuild: pair.action === 'rebuild',
       tableComment: definition.tableComment ?? '',
       columns,
       indexes: definition.indexes ?? [],
-      foreignKeys: []
+      foreignKeys: [],
     })
     return created.success ? created : { success: false, message: created.message, sql: created.sql }
   }
 
   async function prepareTransfer() {
-    if (!ready || preparing || busy) return
+    if (!ready || !selected.size || conflict || preparing || busy) return
+    setChecked(0)
     setError('')
     setPreparing(true)
     try {
       const [srcTables, dstTables] = await Promise.all([
         loadTables(Number(sourceConnectionId), sourceDatabaseName, source.schemaName),
-        loadTables(Number(targetConnectionId), targetDatabaseName, target.schemaName)
+        loadTables(Number(targetConnectionId), targetDatabaseName, target.schemaName),
       ])
-      const selected = single ? srcTables.filter((t) => t.name === sourceTableName) : srcTables
-      if (!selected.length) throw Error(single ? '源表已不存在，请重新选择' : '源数据库没有可传输的表')
-      const targetNames = new Set(dstTables.map((t) => t.name))
-      if (single && target.tableName && !targetNames.has(target.tableName))
-        throw Error('目标表已不存在，请重新选择')
-      const pairs = selected.map((table) => {
-        const targetTable = single ? effectiveTargetTable : table.name
-        return {
-          sourceTable: table.name,
-          targetTable,
-          action: targetNames.has(targetTable) ? 'transfer' : 'create'
-        }
-      })
+      const pairs = buildPairs(srcTables, dstTables, selected, mapping, sameDatabase)
+      for (const pair of pairs) if (pair.action === 'transfer') pair.action = 'rebuild'
+      await checkPairs(
+        pairs,
+        async (side, name) => {
+          const db = side === 'source' ? source : target
+          const result = await backend.tables.getDefinition(
+            Number(db.connectionId),
+            db.databaseName,
+            name,
+            db.schemaName
+          )
+          if (!result.success || !result.columns?.length) throw Error(result.message || '读取表结构失败')
+          return result
+        },
+        setChecked
+      )
       setPlan({
         sourceLabel: [source.label, sourceDatabaseName, source.schemaName].filter(Boolean).join(' / '),
         targetLabel: [target.label, targetDatabaseName, target.schemaName].filter(Boolean).join(' / '),
         pairs,
-        clearTarget: clearTarget && pairs.some((pair) => pair.action === 'transfer')
+        rebuild: pairs.some((pair) => pair.action === 'rebuild'),
       })
     } catch (err) {
       setError(err.message || '加载数据表失败')
@@ -145,7 +167,7 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
   }
 
   async function executeTransfer() {
-    if (!plan || busy || result) return
+    if (!plan || plan.pairs.some((pair) => pair.error) || busy || result) return
     const currentPlan = plan
     const pageSize = getPreference('batchSize')
     const stopOnError = getPreference('transferError') === 'stop'
@@ -176,7 +198,7 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
       transferredRows: 0,
       failedTables: 0,
       skipped: [],
-      startedAt
+      startedAt,
     })
     let failed = 0
     let rows = 0
@@ -191,9 +213,8 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
           break
         }
         const pair = currentPlan.pairs[index]
-        let needCreate = pair.action === 'create'
+        let needCreate = true
         let offset = 0
-        let firstPage = true
         let tableRows = 0
         let tableDone = false
         let tableSkipped = false
@@ -223,7 +244,7 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
                 written: 0,
                 message: created.message,
                 sql: created.sql ?? '',
-                readRows: 0
+                readRows: 0,
               })
               if (decision.type === 'stop') {
                 cancelled = true
@@ -252,7 +273,12 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
           }
           setProgress((prev) =>
             prev
-              ? { ...prev, currentTable: pair.sourceTable, currentAction: 'transfer', currentTableRows: tableRows }
+              ? {
+                  ...prev,
+                  currentTable: pair.sourceTable,
+                  currentAction: 'transfer',
+                  currentTableRows: tableRows,
+                }
               : prev
           )
           activeTask.current = crypto.randomUUID()
@@ -268,10 +294,9 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
             targetTableName: pair.targetTable,
             offset,
             limit: pageSize,
-            clearFirst: firstPage && currentPlan.clearTarget && pair.action === 'transfer'
+            clearFirst: false,
           })
           activeTask.current = null
-          firstPage = false
           if (!page.success) {
             const writtenRows = page.writtenRows ?? 0
             tableRows += writtenRows
@@ -291,12 +316,10 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
               written: tableRows,
               message: page.message,
               sql: page.failedSql ?? '',
-              readRows: page.readRows ?? 0
+              readRows: page.readRows ?? 0,
             })
             if (decision.type === 'retry') {
               offset = resumeOffset
-              // 断点为 0 说明还没有数据写入本表，重试时允许重做"传输前清空"
-              if (offset === 0) firstPage = true
               continue
             }
             if (decision.type === 'resume') {
@@ -329,7 +352,7 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
                   ...prev,
                   currentTableRows: tableRows,
                   transferredRows: rows,
-                  pages
+                  pages,
                 }
               : prev
           )
@@ -340,7 +363,12 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
           if (tableSkipped) skipped.push(pair.sourceTable)
           setProgress((prev) =>
             prev
-              ? { ...prev, completedTables: prev.completedTables + 1, failedTables: failed, skipped: [...skipped] }
+              ? {
+                  ...prev,
+                  completedTables: prev.completedTables + 1,
+                  failedTables: failed,
+                  skipped: [...skipped],
+                }
               : prev
           )
         }
@@ -349,7 +377,7 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
       setResult({
         status: cancelled ? 'stopped' : failed ? 'partial' : 'success',
         error: firstError,
-        elapsed: Date.now() - startedAt
+        elapsed: Date.now() - startedAt,
       })
     } catch (err) {
       setResult({ status: 'error', error: err.message || '数据传输失败', elapsed: Date.now() - startedAt })
@@ -380,6 +408,7 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
   }
 
   return {
+    checked,
     ready,
     conflict,
     preparing,
@@ -395,6 +424,7 @@ export function useDataTransfer({ source, target, single, clearTarget, loadTable
     stop,
     goBack,
     clearError: () => setError(''),
-    decide: (type) => decisionRef.current?.({ type, offset: failure.pageEndOffset, skippedRows: failure.readRows })
+    decide: (type) =>
+      decisionRef.current?.({ type, offset: failure.pageEndOffset, skippedRows: failure.readRows }),
   }
 }

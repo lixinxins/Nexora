@@ -9,7 +9,8 @@ export async function request(command, input = {}, onEvent) {
   if (!['rdp_input', 'ssh_write', 'ssh_resize', 'tables_read_cells', 'queries_fetch_more', 'export_chunk'].includes(command) ||
       (command === 'export_chunk' && input.op === 'begin')) {
     const { values, overrides } = usePreferences.getState()
-    const keys = ['connectTimeout','idleTimeout','keepAlive','reconnect','sshAlive','downloadDir',
+    const keys = ['poolMax','poolGlobalMax','poolWait','poolIdle','poolLifetime',
+      'connectTimeout','idleTimeout','keepAlive','reconnect','sshAlive','downloadDir',
       'concurrency','overwriteConfirm','rdpResolution','rdpScale','rdpClipboard','rdpFullscreen',
       'docDir','imageDir','updateUrl','historyDays']
     args.input = { ...input, runtime: { values: Object.fromEntries(keys.map(k => [k,values[k]])), overrides } }

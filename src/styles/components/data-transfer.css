@@ -33,10 +33,10 @@
 }
 .nx-transfer-steps li:not(:last-child)::after {
   content: "";
-  width: clamp(54px, 10vw, 142px);
+  width: clamp(12px, 6cqw, 88px);
   height: 2px;
   background: var(--nx-line);
-  margin: 0 16px 0 7px;
+  margin: 0 12px 0 3px;
 }
 .nx-transfer-steps li[aria-current], .nx-transfer-steps li.done { color: var(--primary); }
 .nx-transfer-steps [aria-current] > span { background: var(--nx-action); color: white; box-shadow: 0 0 0 4px var(--primary-surface); }
@@ -140,3 +140,92 @@
   .nx-transfer-steps li:not(:last-child)::after { width: 20px; margin-inline: 2px 10px; }
 }
 
+
+.wb-transfer .nx-transfer-steps { flex: 1; margin: 5px 0; }
+.nx-transfer-steps li { white-space: nowrap; }
+.wb-transfer .wb-line > .nx-tool-field { flex: 1 1 220px; min-width: 0; }
+.nx-transfer-pick { display: flex; align-items: center; gap: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.nx-transfer-pick input { accent-color: var(--primary); }
+@container toolbox (max-width: 620px) {
+  .nx-transfer-steps { justify-content: space-between; flex-basis: 100%; }
+  .nx-transfer-steps li { flex-direction: column; gap: 5px; font-size: 12px; }
+  .nx-transfer-steps li:not(:last-child)::after { display: none; }
+}
+
+.wb-transfer-sql {
+  --transfer-sql-height: clamp(104px, 18vh, 168px);
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  min-width: 0;
+  color: var(--text);
+  grid-template-columns: minmax(0, 1fr);
+}
+.wb-transfer-sql > .wb-line:first-child {
+  min-height: 28px;
+}
+.wb-transfer-sql > .wb-line:first-child small {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wb-transfer .wb-transfer-sql pre {
+  box-sizing: border-box;
+  height: var(--transfer-sql-height);
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.wb-page.wb-transfer .wb-transfer-sql textarea {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--transfer-sql-height);
+  max-height: 45vh;
+  padding: 10px;
+  resize: vertical;
+  background: var(--bg-surface);
+  font: 13px/1.55 ui-monospace, monospace;
+  tab-size: 2;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.wb-transfer-sql textarea:focus {
+  outline: 2px solid var(--primary-border);
+}
+.wb-transfer .wb-tool-progress:has(.wb-transfer-sql) {
+  max-height: 72vh;
+  overflow: auto;
+}
+.wb-transfer .wb-tool-progress .nx-tool-error {
+  max-height: 14vh;
+  overflow: auto;
+  user-select: text;
+}
+
+.wb-transfer-totals {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.wb-transfer-totals strong { color: var(--primary); overflow-wrap: anywhere; }
+.wb-transfer-recent {
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  user-select: text;
+}
+.wb-transfer-recent > div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

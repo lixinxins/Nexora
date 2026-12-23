@@ -100,6 +100,12 @@ CREATE TABLE IF NOT EXISTS nexora_tools (
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY(kind,id)
 );
+CREATE TABLE IF NOT EXISTS nexora_transfer_logs (
+  seq INTEGER PRIMARY KEY,
+  job_id TEXT NOT NULL,
+  message TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS nexora_transfer_log_order ON nexora_transfer_logs(job_id,seq);
 CREATE INDEX IF NOT EXISTS nexora_tools_history ON nexora_tools(kind,updated_at DESC);
 UPDATE nexora_tools SET payload=json_set(payload,'$.status','interrupted','$.message','上次运行中断，请核对目标后再执行')
   WHERE kind='job' AND json_extract(payload,'$.status') IN ('running','queued','cancelling');

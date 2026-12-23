@@ -1,17 +1,7 @@
-import { getPreference } from '../../stores/usePreferences'
+import { TransferSteps, TablePicker } from './TransferSteps'
+import { remainingTables, updateSelection } from './transfer-plan.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import {
-  ArrowRight,
-  ArrowLeft,
-  Check,
-  CheckCircle,
-  Info,
-  Play,
-  Stop,
-  Warning,
-  Table,
-  Database
-} from '@phosphor-icons/react'
+import { ArrowRight, ArrowLeft, CheckCircle, Info, Play, Stop, Warning, Table } from '@phosphor-icons/react'
 import {
   DatabaseFields,
   DatabaseTitle,
@@ -19,144 +9,123 @@ import {
   ToolSearch,
   ToolTable,
   ToolEmpty,
-  useToolDatabase
+  useToolDatabase,
 } from './ToolControls'
 import { useDataTransfer } from './useDataTransfer'
 import TransferRecovery from './TransferRecovery'
 
 export default function DataTransferView(tools) {
-  const [single, setSingle] = useState(!tools.initialSource?.databaseName || !!tools.initialSource?.tableName)
-  const [clearTarget, setClearTarget] = useState(() => getPreference('transferWrite') === 'replace')
+  const [choosing, setChoosing] = useState(false)
+  const [selected, select] = useState(null)
+  const [mapping, setMapping] = useState(null)
   const target = useToolDatabase(tools, { withTables: true, onChange: resetOptions })
   const source = useToolDatabase(tools, {
     initial: tools.initialSource,
     withTables: true,
-    onChange: () => target.chooseTable('')
+    onChange: resetOptions,
   })
+  const names = selected ?? new Set()
+  const singleName = names.size === 1 ? [...names][0] : ''
   const job = useDataTransfer({
     source,
     target,
-    single,
-    clearTarget,
+    selected: names,
+    mapping,
     loadTables: tools.loadTables,
-    onBusyChange: tools.onBusyChange
+    onBusyChange: tools.onBusyChange,
   })
   const { plan, progress, result, failure } = job
-  const step = !plan ? 0 : progress ? 2 : 1
+  const step = progress ? 3 : plan || job.preparing ? 2 : choosing ? 1 : 0
+  const path = (db) => [db.label, db.databaseName, db.schemaName].filter(Boolean).join(' / ')
+  function chooseObjects() {
+    if (!selected) select(new Set(source.tableName ? [source.tableName] : []))
+    setChoosing(true)
+    job.clearError()
+  }
+  function changeSelection(next) {
+    select(next)
+    setMapping(null)
+    job.clearError()
+  }
 
   const page = useRef(null)
   useLayoutEffect(() => {
     const viewport = page.current?.closest('.nx-toolbox-view')
     if (viewport) viewport.scrollTop = 0
-  }, [step, failure, result])
+  }, [failure, result])
 
   function resetOptions() {
-    setClearTarget(getPreference('transferWrite') === 'replace')
+    select(null)
+    setMapping(null)
     job.clearError()
   }
 
   return (
     <div className="nx-transfer" ref={page}>
-      <ol className="nx-transfer-steps" aria-label="数据传输">
-        {['配置传输', '确认计划', result ? '传输结果' : '执行传输'].map((title, index) => (
-          <li
-            key={index}
-            aria-current={step === index ? 'step' : undefined}
-            className={index < step ? 'done' : ''}
-          >
-            <span>{index < step ? <Check weight="bold" /> : index + 1}</span>
-            {title}
-          </li>
-        ))}
-      </ol>
-      {!plan ? (
+      <TransferSteps step={step} />
+      {step === 0 ? (
         <>
-          <div className="nx-transfer-scope">
-            <strong>传输范围</strong>
-            <div className="nx-tool-switch" role="group" aria-label="传输范围">
-              <button
-                type="button"
-                disabled={job.preparing}
-                aria-pressed={single}
-                onClick={() => {
-                  setSingle(true)
-                  resetOptions()
-                }}
-              >
-                <Table />
-                单表
-              </button>
-              <button
-                type="button"
-                disabled={job.preparing}
-                aria-pressed={!single}
-                onClick={() => {
-                  setSingle(false)
-                  resetOptions()
-                }}
-              >
-                <Database />
-                整库
-              </button>
-            </div>
-            <small>
-              {single ? '目标表默认与源表同名，缺少时自动建表' : '传输源库的全部数据表，按表名匹配目标库'}
-            </small>
-          </div>
           <div className="nx-transfer-endpoints">
             <section className="nx-tool-panel">
               <DatabaseTitle side="source" />
-              <DatabaseFields db={source} side="source" withTable={single} disabled={job.preparing} />
+              <DatabaseFields db={source} side="source" disabled={job.preparing} />
             </section>
             <ArrowRight className="nx-transfer-direction" weight="bold" />
             <section className="nx-tool-panel">
               <DatabaseTitle side="target" />
-              <DatabaseFields db={target} side="target" withTable={single} matchByName disabled={job.preparing} />
+              <DatabaseFields db={target} side="target" disabled={job.preparing} />
             </section>
           </div>
-          <div className="nx-tool-panel nx-transfer-write">
-            <div>
-              <strong>已有表写入方式</strong>
-              <small>
-                {clearTarget
-                  ? '写入前删除目标表中的全部记录，此操作无法撤销'
-                  : '保留目标表中的现有记录，遇到写入错误时暂停'}
-              </small>
-            </div>
-            <div className="nx-tool-switch" role="group" aria-label="已有表写入方式">
-              <button
-                type="button"
-                aria-pressed={!clearTarget}
-                disabled={job.preparing}
-                onClick={() => setClearTarget(false)}
-              >
-                追加数据
-              </button>
-              <button
-                type="button"
-                className="is-danger"
-                aria-pressed={clearTarget}
-                disabled={job.preparing}
-                onClick={() => setClearTarget(true)}
-              >
-                清空后写入
-              </button>
-            </div>
-          </div>
-          <ToolError>
-            {job.error || (job.conflict && (single ? '源表和目标表不能相同' : '整库传输需要选择不同的数据库'))}
-          </ToolError>
           <footer className="nx-tool-actions">
-            <button
-              type="button"
-              className="nx-tool-primary"
-              disabled={!job.ready || job.preparing}
-              onClick={job.prepareTransfer}
-            >
-              {job.preparing ? '正在准备…' : '预览传输计划'}
-              <ArrowRight />
+            <button className="nx-tool-primary" disabled={!job.ready} onClick={chooseObjects}>
+              选择对象 <ArrowRight />
             </button>
           </footer>
+        </>
+      ) : !plan ? (
+        <>
+          <strong>
+            {path(source)} → {path(target)}
+          </strong>
+          {job.preparing ? (
+            <div className="nx-tool-panel nx-transfer-progress" role="status">
+              正在检查表结构 {job.checked} / {names.size}
+              <progress value={job.checked} max={names.size} />
+            </div>
+          ) : (
+            <>
+              <ObjectList tables={source.tables} selected={names} change={changeSelection} />
+              {singleName && (
+                <TablePicker
+                  target
+                  db={target}
+                  value={mapping?.target || ''}
+                  onChange={(value) => {
+                    setMapping({ source: singleName, target: value })
+                    job.clearError()
+                  }}
+                />
+              )}
+              <small>默认按同名表匹配。缺少目标表时自动建表，不复制外键。</small>
+              <strong className="nx-transfer-warning">同名目标表将删除并按源表结构重建，源表为空时新表也为空。</strong>
+              <ToolError>
+                {job.error || (names.size > 0 && job.conflict && '不能把选中的源表作为目标表')}
+              </ToolError>
+              <footer className="nx-tool-actions">
+                <button className="nx-tool-secondary" onClick={() => setChoosing(false)}>
+                  <ArrowLeft />
+                  配置连接
+                </button>
+                <button
+                  className="nx-tool-primary"
+                  disabled={!job.ready || job.conflict || !names.size}
+                  onClick={job.prepareTransfer}
+                >
+                  检查与确认 <ArrowRight />
+                </button>
+              </footer>
+            </>
+          )}
         </>
       ) : (
         <>
@@ -178,10 +147,22 @@ export default function DataTransferView(tools) {
           {!progress && <TransferConfirmation job={job} />}
           {result && (
             <footer className="nx-tool-actions">
+              {result.status !== 'success' && (
+                <button
+                  className="nx-tool-secondary"
+                  onClick={() => {
+                    select(remainingTables(plan.pairs, progress))
+                    job.goBack()
+                  }}
+                >
+                  重新选择未完成的表
+                </button>
+              )}
               <button
                 type="button"
                 className="nx-tool-primary"
                 onClick={() => {
+                  setChoosing(false)
                   job.goBack()
                   resetOptions()
                 }}
@@ -196,19 +177,78 @@ export default function DataTransferView(tools) {
   )
 }
 
+function ObjectList({ tables, selected, change }) {
+  const [search, setSearch] = useState('')
+  const term = search.trim().toLowerCase()
+  const rows = tables.filter((t) => [t.name, t.comment].some((v) => v?.toLowerCase().includes(term)))
+  return (
+    <section className="nx-tool-panel nx-tool-results">
+      <header>
+        <strong>
+          已选 {selected.size} / {tables.length} 张表
+        </strong>
+        <ToolSearch value={search} onChange={setSearch} placeholder="搜索表名或注释" />
+        <button className="nx-tool-secondary" onClick={() => change(updateSelection(selected, rows, 'all'))}>
+          全选匹配
+        </button>
+        <button
+          className="nx-tool-secondary"
+          onClick={() => change(updateSelection(selected, rows, 'invert'))}
+        >
+          反选匹配
+        </button>
+        <button className="nx-tool-secondary" onClick={() => change(new Set())}>
+          清空选择
+        </button>
+      </header>
+      {rows.length ? (
+        <ToolTable
+          key={search}
+          rows={rows}
+          headers={
+            <>
+              <th>源数据表</th>
+              <th>表注释</th>
+            </>
+          }
+          renderRow={(t) => (
+            <tr key={t.name}>
+              <td>
+                <label className="nx-transfer-pick">
+                  <input
+                    type="checkbox"
+                    checked={selected.has(t.name)}
+                    onChange={() => change(updateSelection(selected, [t], 'invert'))}
+                  />
+                  {t.name}
+                </label>
+              </td>
+              <td>{t.comment || '—'}</td>
+            </tr>
+          )}
+        />
+      ) : (
+        <ToolEmpty icon={Table} title={tables.length ? '没有匹配项' : '源数据库没有可传输的表'} />
+      )}
+    </section>
+  )
+}
+
 function TransferConfirmation({ job }) {
   const { plan, executeTransfer, goBack } = job
+  const blocked = plan.pairs.filter((pair) => pair.error)
   const [acknowledged, setAcknowledged] = useState(false)
   return (
     <>
-      {plan.clearTarget && (
+      {!!blocked.length && <ToolError>{blocked.length} 张表未通过检查，请返回修改后重新检查</ToolError>}
+      {!blocked.length && plan.rebuild && (
         <label className="nx-transfer-warning">
           <input
             type="checkbox"
             checked={acknowledged}
             onChange={(event) => setAcknowledged(event.target.checked)}
           />
-          我确认清空计划中标记为“清空后写入”的目标表，原有数据无法恢复
+          我确认删除并重建计划中已有的目标表，旧表结构和原有数据将被删除
         </label>
       )}
       <footer className="nx-tool-actions">
@@ -218,8 +258,8 @@ function TransferConfirmation({ job }) {
         </button>
         <button
           type="button"
-          className={plan.clearTarget ? 'nx-tool-primary is-danger' : 'nx-tool-primary'}
-          disabled={plan.clearTarget && !acknowledged}
+          className={plan.rebuild ? 'nx-tool-primary is-danger' : 'nx-tool-primary'}
+          disabled={!!blocked.length || (plan.rebuild && !acknowledged)}
           onClick={executeTransfer}
         >
           <Play weight="fill" />
@@ -232,7 +272,7 @@ function TransferConfirmation({ job }) {
 
 function TransferTable({ plan, progress, result, paused }) {
   const [search, setSearch] = useState('')
-  const { pairs, clearTarget } = plan
+  const { pairs, rebuild } = plan
   const term = search.trim().toLowerCase()
   const createCount = pairs.filter((pair) => pair.action === 'create').length
   const skipped = new Set(progress?.skipped)
@@ -258,11 +298,11 @@ function TransferTable({ plan, progress, result, paused }) {
           {pair.targetTable}
         </td>
         <td>
-          <span className="nx-tool-tag" data-tone={create ? 'primary' : clearTarget ? 'danger' : 'success'}>
-            {create ? '新建并写入' : clearTarget ? '清空后写入' : '追加数据'}
+          <span className="nx-tool-tag" data-tone={create ? 'primary' : rebuild ? 'danger' : 'success'}>
+            {create ? '新建并写入' : '删除并重建'}
           </span>
         </td>
-        {progress && <td>{status}</td>}
+        <td className="nx-tool-name">{progress ? status : pair.error || '通过'}</td>
       </tr>
     )
   }
@@ -274,7 +314,7 @@ function TransferTable({ plan, progress, result, paused }) {
         <span>新建 {createCount} 张</span>
         {pairs.length > createCount && (
           <span>
-            {clearTarget ? '清空后写入' : '追加数据'} {pairs.length - createCount} 张
+            删除并重建 {pairs.length - createCount} 张
           </span>
         )}
         {pairs.length > 8 && <ToolSearch value={search} onChange={setSearch} placeholder="搜索表名" />}
@@ -289,7 +329,7 @@ function TransferTable({ plan, progress, result, paused }) {
               <th>源数据表</th>
               <th>目标数据表</th>
               <th className="nx-action-column">写入方式</th>
-              {progress && <th className="nx-status-column">进度</th>}
+              <th>{progress ? '进度' : '结构检查'}</th>
             </>
           }
         />
@@ -314,9 +354,15 @@ function TransferProgress({ job }) {
     stopped: '已停止传输',
     partial: '传输结束，部分表已跳过',
     success: '数据传输完成',
-    error: '数据传输失败'
+    error: '数据传输失败',
   }
-  const title = result ? titles[result.status] : failure ? '传输已暂停' : cancelling ? '正在停止…' : '正在传输数据'
+  const title = result
+    ? titles[result.status]
+    : failure
+      ? '传输已暂停'
+      : cancelling
+        ? '正在停止…'
+        : '正在传输数据'
   const Icon = result?.status === 'success' ? CheckCircle : result || failure ? Warning : Info
   return (
     <section className="nx-tool-panel nx-transfer-progress">

@@ -2,8 +2,12 @@ import { useToolDatabase, DatabaseFields } from './ToolControls'
 import { locationOf } from './jobs'
 
 export function usePair(tools, table, reset) {
-  const source = useToolDatabase(tools, { initial: tools.initialSource, withTables: true, onChange: reset })
-  const target = useToolDatabase(tools, { initial: tools.config.target, withTables: true, onChange: reset })
+  const source = useToolDatabase(tools, {
+    initial: tools.initialSource, withTables: true, onChange: (field) => reset?.('source', field)
+  })
+  const target = useToolDatabase(tools, {
+    initial: tools.config.target, withTables: true, onChange: (field) => reset?.('target', field)
+  })
   const ready = source.ready && target.ready && (!table || !!source.table)
   const sameDatabase =
     ready &&

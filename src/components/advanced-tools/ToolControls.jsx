@@ -76,7 +76,7 @@ export function useToolDatabase(tools, { initial, withTables = false, onChange }
     }
     setError('')
     setSelection((previous) => ({ ...previous, [field]: value, ...reset }))
-    onChange?.()
+    onChange?.(field)
   }
   return {
     ...selection,

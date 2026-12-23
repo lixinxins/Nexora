@@ -5,14 +5,21 @@ use std::sync::atomic::{AtomicBool, Ordering};
 pub mod data;
 mod generated;
 mod migrate;
+mod migration_sql;
+mod recovery;
+pub(crate) use migration_sql::{PendingDecision, decide};
 mod native;
 mod structure;
 mod watch;
 
-pub(super) fn client(state: &Backend, location: &Value) -> Result<Arc<Mutex<Db>>> {
-    state.client_dedicated(id(location)?, required(location, "databaseName")?)
+pub(super) fn client(state: &Backend, location: &Value) -> Result<pool::Handle> {
+    state.client(id(location)?, required(location, "databaseName")?, false)
 }
 fn save(state: &Backend, kind: &str, key: &str, item: &Value) -> Result<()> {
+    let db = lock(&state.db)?;
+    save_record(&db, kind, key, item)
+}
+fn save_record(db: &Connection, kind: &str, key: &str, item: &Value) -> Result<()> {
     fn valid(v: &Value) -> bool {
         match v {
             Value::Object(o) => o.iter().all(|(k, v)| {
@@ -28,13 +35,15 @@ fn save(state: &Backend, kind: &str, key: &str, item: &Value) -> Result<()> {
     ensure!(valid(item), "任务配置不可包含连接凭据");
     let s = item.to_string();
     ensure!(s.len() <= 8 * 1024 * 1024, "配置过大，请缩小范围");
-    let db = lock(&state.db)?;
     db.execute(
         "INSERT OR REPLACE INTO nexora_tools(kind,id,payload) VALUES (?1,?2,?3)",
         params![kind, key, s],
     )?;
-    if kind == "job" {
+    if kind == "job" && item["status"] != "running" {
         db.execute("DELETE FROM nexora_tools WHERE kind='job' AND rowid IN (SELECT rowid FROM nexora_tools WHERE kind='job' AND json_extract(payload,'$.status') NOT IN ('running','queued','cancelling') ORDER BY rowid DESC LIMIT -1 OFFSET 500)",[])?;
+        if db.changes() > 0 {
+            db.execute("DELETE FROM nexora_transfer_logs WHERE job_id NOT IN (SELECT id FROM nexora_tools WHERE kind='job')", [])?;
+        }
     }
     Ok(())
 }
@@ -45,6 +54,23 @@ fn records(state: &Backend, i: &Value) -> Result<Value> {
         "未知配置类别"
     );
     match text(i, "op") {
+        "logs" if kind == "job" => {
+            let db = lock(&state.db)?;
+            let mut stmt=db.prepare("SELECT message FROM nexora_transfer_logs WHERE job_id=?1 ORDER BY seq DESC LIMIT 501 OFFSET ?2")?;
+            let mut rows = stmt
+                .query_map(
+                    params![
+                        required(i, "key")?,
+                        i["offset"].as_i64().unwrap_or(0).max(0)
+                    ],
+                    |r| r.get::<_, String>(0),
+                )?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            let more = rows.len() > 500;
+            rows.truncate(500);
+            rows.reverse();
+            return Ok(json!({"success":true,"items":rows,"more":more}));
+        }
         "list" => {
             let db = lock(&state.db)?;
             let items = store::rows(
@@ -60,7 +86,14 @@ fn records(state: &Backend, i: &Value) -> Result<Value> {
             return Ok(json!({"success":true,"items":items}));
         }
         "delete" => {
-            lock(&state.db)?.execute("DELETE FROM nexora_tools WHERE kind=? AND id=? AND coalesce(json_extract(payload,'$.status'),'') NOT IN ('running','queued','cancelling')",params![kind,required(i,"key")?])?;
+            let db = lock(&state.db)?;
+            db.execute("DELETE FROM nexora_tools WHERE kind=? AND id=? AND coalesce(json_extract(payload,'$.status'),'') NOT IN ('running','queued','cancelling')",params![kind,required(i,"key")?])?;
+            if kind == "job" && db.changes() > 0 {
+                db.execute(
+                    "DELETE FROM nexora_transfer_logs WHERE job_id=?1",
+                    [required(i, "key")?],
+                )?;
+            }
         }
         "save" => {
             let item = &i["item"];
@@ -89,6 +122,13 @@ impl Job<'_> {
         );
         Ok(())
     }
+    fn log_line(&self, message: &str) -> Result<()> {
+        lock(&self.state.db)?.execute(
+            "INSERT INTO nexora_transfer_logs(job_id,message) VALUES (?1,?2)",
+            params![self.key, message],
+        )?;
+        Ok(())
+    }
     fn progress(&self, message: &str, current: usize, total: usize, log: bool) -> Result<()> {
         self.progress_in(message, current, total, log, "")
     }
@@ -113,6 +153,11 @@ impl Job<'_> {
             }
             logs.push(json!(message));
             entry["message"] = json!(message);
+            if entry["mode"] == "transfer" {
+                if let Err(e) = self.log_line(message) {
+                    entry["logWarning"] = json!(e.to_string());
+                }
+            }
             // 进度写入失败时，仍按实际提交结果结算。结束时再次写入完整记录。
             let _ = save(self.state, "job", &self.key, &entry);
         }
@@ -129,6 +174,9 @@ fn run(state: &Backend, i: &Value, events: Option<Channel<Value>>) -> Result<Val
         ensure!(!active.contains_key(&key), "重复任务");
         save(state, "job", &key, &entry)?;
         active.insert(key.clone(), stop.clone());
+        if mode == "transfer" {
+            lock(&state.transfer_pauses)?.insert(key.clone(), Arc::new(AtomicBool::new(false)));
+        }
     }
     let job = Job {
         state,
@@ -197,6 +245,7 @@ fn run(state: &Backend, i: &Value, events: Option<Channel<Value>>) -> Result<Val
         }
     })();
     lock(&state.transfers)?.remove(&key);
+    lock(&state.transfer_pauses)?.remove(&key);
     let mut entry = lock(&job.entry)?;
     let mut res = match result {
         Ok(data) => data,
@@ -215,12 +264,22 @@ fn run(state: &Backend, i: &Value, events: Option<Channel<Value>>) -> Result<Val
     };
     if mode == "transfer" && res["committed"].is_array() {
         entry["committed"] = res["committed"].clone();
+        entry["skipped"] = res["skipped"].clone();
         entry["remaining"] = res["remaining"].clone();
+        entry["uncertain"] = res["uncertain"].clone();
+        entry["createdOnly"] = res["createdOnly"].clone();
+        entry["rows"] = res["rows"].clone();
     }
     entry["status"] = json!(status);
     entry["elapsed"] = json!(job.started.elapsed().as_millis());
     entry["message"] = res["message"].clone();
     res["status"] = json!(status);
+    if mode == "transfer" {
+        res["resumeId"] = json!(key);
+        for field in ["missingOnly", "checkpoint", "logWarning"] {
+            res[field] = entry[field].clone();
+        }
+    }
     if let Err(e) = save(state, "job", &key, &entry) {
         res["historyWarning"] = json!(e.to_string());
     }
@@ -298,6 +357,9 @@ pub fn dispatch(
 #[cfg(test)]
 mod tests {
     use super::*;
+    mod migration_cases {
+        include!("transfer_tests.rs");
+    }
     fn setup() -> Result<(Backend, Value, Value, tempfile::TempDir)> {
         let dir = tempfile::tempdir()?;
         let state = Backend::new(store::open(dir.path())?);
@@ -495,6 +557,44 @@ mod tests {
     }
 
     #[test]
+    fn transfer_multi_table_preview() -> Result<()> {
+        let (state, a, b, _dir) = setup()?;
+        for loc in [&a, &b] {
+            let handle = client(&state, loc)?;
+            let mut db = lock(&handle)?;
+            db.command("BEGIN")?;
+            for n in 0..128 {
+                let fk = if n == 0 {
+                    String::new()
+                } else {
+                    format!(" REFERENCES t{}(id)", n - 1)
+                };
+                db.command(&format!(
+                    "CREATE TABLE t{n}(id INTEGER PRIMARY KEY, parent INTEGER{fk}, note TEXT)"
+                ))?;
+            }
+            db.command("COMMIT")?;
+        }
+        let pairs = (0..128)
+            .rev()
+            .map(|n| json!({"source":format!("t{n}"),"target":format!("t{n}")}))
+            .collect::<Vec<_>>();
+        let input = json!({"taskId":"batch-preview","source":a,"target":b,"content":"data","strategy":"upsert","pairs":pairs});
+        let start = std::time::Instant::now();
+        let plan = with_preview(&state, &input, |_| {
+            migrate::plan(&state, &input, |_, _, _| Ok(()))
+        })?;
+        eprintln!("128 table preview: {:?}", start.elapsed());
+        let steps = array(&plan, "steps");
+        assert_eq!(steps.len(), 128);
+        for (n, step) in steps.iter().enumerate() {
+            assert_eq!(step["target"]["tableName"], format!("t{n}"));
+            assert_eq!(step["keys"], json!(["id"]));
+            assert_eq!(array(step, "mapping").len(), 3);
+        }
+        Ok(())
+    }
+    #[test]
     fn transfer_overlap_across_pairs_is_rejected() -> Result<()> {
         let (s, a, _, _dir) = setup()?;
         let handle = client(&s, &a)?;
@@ -547,7 +647,7 @@ mod tests {
         lock(&src)?.command("DELETE FROM t")?;
         cfg["strategy"] = json!("replace");
         cfg["planId"] = migrate::plan(&state, &cfg, |_, _, _| Ok(()))?["planId"].clone();
-        assert!(run_test(&state, cfg).is_err());
+        assert_eq!(run_test(&state, cfg)?["skipped"], json!(["t"]));
         assert_eq!(
             json!(lock(&dst)?.exec("SELECT title FROM t ORDER BY id", 5)?.rows),
             expected
@@ -690,7 +790,13 @@ mod tests {
         let listener = state.clone();
         let events = Channel::new(move |_| {
             if listener.decisions.lock().unwrap().contains_key("conflict") {
-                listener.dispatch("transfer_cancel", &json!({"taskId":"conflict","decision":"reconfigure"}), None).unwrap();
+                listener
+                    .dispatch(
+                        "transfer_cancel",
+                        &json!({"taskId":"conflict","decision":"reconfigure"}),
+                        None,
+                    )
+                    .unwrap();
             }
             Ok(())
         });

@@ -30,6 +30,30 @@ pub fn fields(db: &mut Db, i: &Value, one: bool) -> Result<BTreeMap<(String, Str
             ),
         }
     };
+    read_fields(db, &filter, one)
+}
+
+pub(crate) fn selected_fields(
+    db: &mut Db,
+    loc: &Value,
+    names: &str,
+) -> Result<BTreeMap<String, Value>> {
+    let filter = match db.kind() {
+        Lite => format!(" AND t.name IN ({names})"),
+        My => format!(" AND t.table_name IN ({names})"),
+        Pg => format!(
+            " AND t.table_schema={} AND t.table_name IN ({names})",
+            Pg.lit(&json!(loc["schemaName"].as_str().unwrap_or("public")))?
+        ),
+    };
+    Ok(read_fields(db, &filter, false)?
+        .into_iter()
+        .map(|((_, name), table)| (name, table))
+        .collect())
+}
+
+fn read_fields(db: &mut Db, filter: &str, one: bool) -> Result<BTreeMap<(String, String), Value>> {
+    let d = db.kind();
     let sql=match d {
         Lite=>format!("SELECT 'main',t.name,t.type,c.name,c.type,c.pk>0,c.[notnull]=0 AND c.pk=0,c.dflt_value,c.hidden>1,
             c.pk=1 AND upper(c.type)='INTEGER' AND instr(upper(t.sql),'AUTOINCREMENT')>0,'',t.sql,''
@@ -42,7 +66,7 @@ pub fn fields(db: &mut Db, i: &Value, one: bool) -> Result<BTreeMap<(String, Str
         Pg=>format!("SELECT t.table_schema,t.table_name,t.table_type,c.column_name,format_type(a.atttypid,a.atttypmod),
             EXISTS(SELECT 1 FROM pg_index k WHERE k.indrelid=x.oid AND k.indisprimary AND a.attnum=ANY(k.indkey)),
             c.is_nullable,c.column_default,c.is_generated='ALWAYS',c.is_identity='YES' OR c.column_default LIKE 'nextval(%',
-            col_description(x.oid,a.attnum),obj_description(x.oid),''
+            col_description(x.oid,a.attnum),obj_description(x.oid),'',c.identity_generation
             FROM information_schema.tables t JOIN information_schema.columns c USING(table_schema,table_name)
             JOIN pg_namespace n ON n.nspname=t.table_schema JOIN pg_class x ON x.relnamespace=n.oid AND x.relname=t.table_name
             JOIN pg_attribute a ON a.attrelid=x.oid AND a.attname=c.column_name

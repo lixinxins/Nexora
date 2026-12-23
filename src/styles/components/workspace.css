@@ -171,6 +171,13 @@
   color: var(--danger);
   font-size: 26px;
 }
+.confirm-dialog-icon .database-load-spinner {
+  color: var(--primary);
+  animation: database-load-spin .8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog-icon .database-load-spinner { animation: none; }
+}
 .confirm-dialog[data-status="success"] .confirm-dialog-icon {
   color: var(--success);
   background: color-mix(in srgb, var(--success) 14%, transparent);

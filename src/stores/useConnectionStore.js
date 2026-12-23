@@ -5,8 +5,11 @@ import { backend } from '@/services/backend'
 import { create } from 'zustand'
 import { cachedRequest, invalidateCache, invalidateCachePrefix } from '../utils/request-cache'
 import { useDialogStore } from './useDialogStore'
+// 删除前发出的连接列表请求可能在删除后才返回。
+let catalogRevision = 0
 export const useConnectionStore = create((set, get) => ({
   connections: [],
+  databaseDeletion: null,
   connectionLatencies: {},
   connectionsLoading: true,
   connectionsError: null,
@@ -31,9 +34,11 @@ export const useConnectionStore = create((set, get) => ({
       set({ connectionsLoading: true, connectionsError: null })
       try {
         // 并发去重：多个组件同时挂载/刷新时只发一次 IPC
+        const revision = catalogRevision
         const loadedConnections = await cachedRequest('connections:list', () => backend.connections.list(), {
           ttlMs: 0
         })
+        if (revision !== catalogRevision) return get().actions.loadConnections()
         set({ connections: loadedConnections })
         return loadedConnections
       } catch (error) {
@@ -45,18 +50,20 @@ export const useConnectionStore = create((set, get) => ({
       }
     },
     refreshConnection: async (connectionId) => {
+      const revision = catalogRevision
       const updated = await backend.connections.getOne(connectionId)
-      if (updated) {
-        invalidateCachePrefix(`db-meta:${connectionId}:`)
-        // 只合并连接配置，保留已加载的库表结构，避免刷新后侧栏表列表被清空
-        set((state) => ({
-          connections: state.connections.map((c) =>
-            c.id === connectionId
-              ? { ...updated, databases: c.databases?.length ? c.databases : updated.databases }
-              : c
-          )
-        }))
-      }
+      if (!updated) return
+      if (revision !== catalogRevision) return get().actions.refreshConnection(connectionId)
+      invalidateCachePrefix(`db-meta:${connectionId}:`)
+      set((state) => ({
+        connections: state.connections.map((c) => {
+          if (c.id !== connectionId) return c
+          // 库名及排序以后端为准，仅复用仍存在的库的表结构。
+          const existing = new Map((c.databases ?? []).map(db => [db.name, db]))
+          const databases = (updated.databases ?? []).map(db => existing.get(db.name) ?? db)
+          return { ...updated, databases }
+        })
+      }))
     },
     refreshDatabase: async (connectionId, databaseName) => {
       const conn = get().connections.find((c) => c.id === connectionId)
@@ -194,11 +201,29 @@ export const useConnectionStore = create((set, get) => ({
       return { success: true, message: '已准备预览 SQL 文件' }
     },
     deleteDatabase: async (connection, database) => {
-      const result = await backend.databases.delete(connection.id, database.name)
-      if (result.success) {
-        await get().actions.refreshConnection(connection.id)
+      if (get().databaseDeletion) return { success: false, message: '正在删除数据库，请等待操作完成' }
+      set({ databaseDeletion: { connection: connection.name, name: database.name, started: Date.now() } })
+      try {
+        const result = await backend.databases.delete(connection.id, database.name)
+        if (!result.success) return result
+        catalogRevision++
+        invalidateCache('connections:list')
+        invalidateCache(`db-meta:${connection.id}:${database.name}`)
+        set((state) => ({
+          databaseDeletion: { ...state.databaseDeletion, refreshing: true },
+          connections: state.connections.map(c => c.id !== connection.id ? c : {
+            ...c, databases: c.databases.filter(db => db.name !== database.name)
+          })
+        }))
+        try {
+          await get().actions.refreshConnection(connection.id)
+        } catch {
+          return { ...result, refreshFailed: true }
+        }
+        return result
+      } finally {
+        set({ databaseDeletion: null })
       }
-      return result
     },
     exportDatabaseSql: async (connection, database, tableName, includeData) => {
       useDialogStore.getState().actions.setExportSqlDialog({
@@ -258,12 +283,11 @@ export const useConnectionStore = create((set, get) => ({
       set((state) => ({
         connections: state.connections.map((c) => {
           if (c.id !== connectionId) return c
-          const exists = c.databases.some((db) => db.name === databaseDetail.name)
+          // 详情请求只能更新现有条目，不能把已删除的库重新加入列表。
+          if (!c.databases.some(db => db.name === databaseDetail.name)) return c
           return {
             ...c,
-            databases: exists
-              ? c.databases.map((db) => (db.name === databaseDetail.name ? databaseDetail : db))
-              : [...c.databases, databaseDetail]
+            databases: c.databases.map(db => db.name === databaseDetail.name ? databaseDetail : db)
           }
         })
       }))

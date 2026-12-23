@@ -109,6 +109,7 @@ export function useJob(tools, config, cancelPreview) {
     running.current = true
     setError('')
     setLast(null)
+    let statement = null
     const key = crypto.randomUUID()
     const title =
       toolName(mode) +
@@ -143,8 +144,20 @@ export function useJob(tools, config, cancelPreview) {
                 await backend.tools.run({ ...payload, config, mode, taskId: key, title }, (event) => {
                   const current = useJobs.getState().live[key]
                   if (!current) return
+                  // 进度可能在同一帧内跨越读表、提交和切表。语句与表序号一起保留在当前窗口。
+                  if (mode === 'transfer' && event.currentSql && !['BEGIN', 'COMMIT', 'ROLLBACK'].includes(event.currentSql)) {
+                    statement = {
+                      sql: event.currentSql,
+                      side: event.sqlSide,
+                      tableIndex: event.tableIndex ?? current.tableIndex
+                    }
+                  }
                   update(key, {
                     ...event,
+                    statement,
+                    ...(event.tableResult ? {
+                      tableStates: { ...current.tableStates, [event.tableResult.table]: event.tableResult.status }
+                    } : {}),
                     logs: event.log ? [...current.logs.slice(-199), event.message] : current.logs
                   })
                 })
@@ -158,8 +171,10 @@ export function useJob(tools, config, cancelPreview) {
       })
       setLast({
         status: res.status,
+        statement,
         message: res.message || (res.canceled ? '已取消' : res.success ? '操作完成' : '执行失败')
       })
+      if (res.logWarning) showToast('error', '执行日志保存失败 · ' + res.logWarning)
       if (res.historyWarning) showToast('error', '任务记录保存失败 · ' + res.historyWarning)
       if (!res.success && !res.canceled) setError(res.message || '执行失败')
       await callback?.(res)
@@ -177,9 +192,15 @@ export function useJob(tools, config, cancelPreview) {
     busy: !!id,
     submit,
     stop: () => cancelJob(id),
-    decide: async (decision) => {
-      const res = await backend.transfer.decide(id, decision)
+    pause: async () => {
+      const res = await backend.transfer.decide(id, 'pause')
       if (!res.success) showToast('error', res.message)
+      else if (useJobs.getState().live[id] && !useJobs.getState().live[id].waiting) update(id, { pauseRequested: true })
+    },
+    decide: async (decision, options) => {
+      const res = await backend.transfer.decide(id, decision, { ...options, decisionId: live?.decisionId })
+      if (!res.success) showToast('error', res.message)
+      return res.success
     },
     error,
     setError,

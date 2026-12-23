@@ -175,7 +175,16 @@ export function tableApi(getDb) {
     },
     deleteRow: (input) => writeRow(target(input), input, true),
     create(i) {
-      target(i).run(createSql(i, i.tableName))
+      const db = target(i)
+      const ddl = createSql(i, i.tableName)
+      atomic(db, () => {
+        if (i.rebuild) {
+          const refs = read(db, "SELECT t.name FROM sqlite_master t JOIN pragma_foreign_key_list(t.name) f WHERE t.type='table' AND f.[table] = ? COLLATE NOCASE AND t.name <> f.[table] COLLATE NOCASE LIMIT 1", [i.tableName])
+          if (refs.rows.length) throw Error('其他表通过外键引用该表，无法删除重建')
+          db.run('DROP TABLE ' + quote(i.tableName))
+        }
+        db.run(ddl)
+      })
     },
     rename(i) {
       target(i).run('ALTER TABLE ' + quote(i.currentTableName) + ' RENAME TO ' + quote(i.newTableName))
@@ -208,7 +217,7 @@ export function tableApi(getDb) {
         i.offset
       ])
       atomic(dst, () => {
-        if (i.clearFirst && !i.offset) dst.run('DELETE FROM ' + quote(i.targetTableName))
+        if (i.clearFirst && !i.offset && rows.length) dst.run('DELETE FROM ' + quote(i.targetTableName))
         for (const row of rows)
           dst.run(
             'INSERT INTO ' +

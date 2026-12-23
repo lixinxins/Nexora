@@ -1,4 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { CircleNotch } from '@phosphor-icons/react'
+import { useDialogFocus } from '../hooks/useDialogRequest'
+import { useOverlayLock } from '../stores/useOverlayStore'
 import TableMaintenanceDialog from './TableMaintenanceDialog'
 import { useInputDialog } from './InputDialog'
 import SidebarMenu from './sidebar/SidebarMenu'
@@ -14,6 +18,37 @@ import { useTableOperations } from '../hooks/useTableOperations'
 import { useConfirmDialog } from './ConfirmDialog'
 import { useToast } from '../contexts/ToastContext'
 import { getCommandsForKind } from './sidebar-menu/command-registry'
+function DatabaseDeletionProgress({ operation }) {
+  const panel = useRef(null)
+  const [seconds, setSeconds] = useState(0)
+  useOverlayLock()
+  useDialogFocus(panel, () => {})
+  useEffect(() => {
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - operation.started) / 1000)), 1000)
+    return () => clearInterval(timer)
+  }, [operation.started])
+  return createPortal(
+    <div className="confirm-dialog-backdrop">
+      <section className="confirm-dialog" ref={panel} tabIndex={-1} role="dialog" aria-modal="true"
+        aria-labelledby="database-delete-title" onKeyDown={event => {
+          if (event.key === 'Tab') event.preventDefault()
+        }}>
+        <div className="confirm-dialog-icon">
+          <CircleNotch className="database-load-spinner" />
+        </div>
+        <div className="confirm-dialog-copy">
+          <h2 id="database-delete-title" role="status">
+            {operation.refreshing ? '删除成功，正在刷新数据库列表…' : '正在删除数据库…'}
+          </h2>
+          <p className="confirm-dialog-message">{operation.connection} / {operation.name}</p>
+          <p className="confirm-dialog-detail">已用时 {seconds} 秒</p>
+        </div>
+      </section>
+    </div>,
+    document.body
+  )
+}
+
 export default function SidebarContextMenu({
   connectionGroups,
   onToggleConnectionFromMenu,
@@ -29,6 +64,7 @@ export default function SidebarContextMenu({
   const [minimized, setMinimized] = useState(false)
   const menu = useSidebarStore((s) => s.contextMenu)
   const sidebarActions = useSidebarStore((s) => s.actions)
+  const deletion = useConnectionStore((s) => s.databaseDeletion)
   const connActions = useConnectionStore((s) => s.actions)
   const openSshTerminal = useTerminalTabsStore((s) => s.openSshTerminal)
   const createSshTerminal = useTerminalTabsStore((s) => s.createSshTerminal)
@@ -43,6 +79,7 @@ export default function SidebarContextMenu({
   const { confirm, confirmDialog } = useConfirmDialog()
   const { showToast } = useToast()
   const { showInputDialog, inputDialog } = useInputDialog()
+  if (deletion) return <DatabaseDeletionProgress operation={deletion} />
   const dialogs = (
     <>
       {confirmDialog}

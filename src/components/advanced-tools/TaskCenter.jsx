@@ -1,5 +1,6 @@
 import ToolProgress from './ToolProgress'
-import { useState } from 'react'
+import { useState, useMemo, useEffect } from 'react'
+import { resumeConfig, recoveryBlocks } from './transfer-recovery'
 import { Clock, Play, FloppyDisk, ArrowSquareOut, ListChecks, Trash } from '@phosphor-icons/react'
 import { backend } from '@/services/backend'
 import { useTabStore } from '../../stores/useTabStore'
@@ -59,6 +60,7 @@ export default function TaskCenter({ initialFilter }) {
   const [error, setError] = useState('')
   const live = useJobs((s) => s.live)
   const history = useList('job', undefined, 500)
+  const blocks = useMemo(() => recoveryBlocks(history.rows), [history.rows])
   const templates = useList('template', undefined, 500)
   const { confirm, confirmDialog } = useConfirmDialog()
   const saved = filter === 'saved'
@@ -69,16 +71,10 @@ export default function TaskCenter({ initialFilter }) {
     if (filter === 'failed' && (live[r.id] || r.status === 'success')) return false
     return (r.title + ' ' + (r.message || '')).toLowerCase().includes(search.toLowerCase())
   })
-  function open(r) {
+  async function open(r) {
     if (live[r.id]) return useTabStore.setState({ activeTool: r.tab })
-    const config =
-      r.mode === 'transfer' && r.remaining?.length
-        ? {
-            ...r.config,
-            ...(r.config?.scope === 'single' ? {} : { scope: 'multi', selected: r.remaining }),
-            recovery: { committed: r.committed || [], remaining: r.remaining, message: r.message }
-          }
-        : r.config
+    if (blocks.has(r.id)) return
+    const config = r.mode === 'transfer' && r.remaining?.length ? resumeConfig(r) : r.config
     useTabStore.getState().openTool(r.mode.replace('Sync', ''), { config, source: config?.source })
   }
   async function remove(r) {
@@ -144,22 +140,22 @@ export default function TaskCenter({ initialFilter }) {
                   <button onClick={() => select(r.id)}>{r.title}</button>
                 </td>
                 <td>{new Date(r.started).toLocaleString('zh-CN', { hour12: false })}</td>
-                <td data-tone={r.status}>{statusNames[r.status] || '配置'}</td>
+                <td data-tone={r.status}>{r.waiting ? (r.sqlPhase === 'paused' ? '已暂停' : '等待处理') : statusNames[r.status] || '配置'}</td>
                 <td title={r.message}>
                   {live[r.id] && (
-                    <progress aria-label={r.title} max={r.total || 1} value={r.total ? r.current : undefined} />
+                    <progress aria-label={r.title} max={r.overallTotal || r.total || 1} value={r.overallTotal ? r.committedCount + r.skippedCount : r.total ? r.current : undefined} />
                   )}
-                  {r.total > 0 ? r.current + ' / ' + r.total + ' · ' : ''}
-                  {r.message || '—'}
+                  {r.overallTotal ? (r.committedCount + r.skippedCount) + ' / ' + r.overallTotal + ' 张 · ' : r.total > 0 ? r.current + ' / ' + r.total + ' · ' : ''}
+                  {blocks.get(r.id) || r.message || '—'}
                 </td>
                 <td>
                   <div className="wb-line">
-                    <button onClick={() => open(r)}>
+                    <button disabled={blocks.has(r.id)} title={blocks.get(r.id)} onClick={() => open(r)}>
                       {live[r.id] ? <ArrowSquareOut /> : <Play />}
                       {live[r.id]
                         ? '查看'
                         : r.mode === 'transfer' && r.remaining?.length
-                          ? '只重试未提交表'
+                          ? blocks.has(r.id) ? '已被后续任务接替' : r.uncertain || r.status === 'interrupted' ? '核对后继续' : '只重试未提交表'
                           : '载入配置'}
                     </button>
                     {!live[r.id] ? (
@@ -185,11 +181,37 @@ export default function TaskCenter({ initialFilter }) {
           <strong>
             {item.title} · {item.elapsed != null ? (item.elapsed / 1000).toFixed(2) + ' 秒' : '详情'}
           </strong>
-          <pre>
-            {[...(item.logs || []), item.message].filter(Boolean).join('\n') || '重新载入后可查看并修改配置。'}
-          </pre>
+          {item.mode === 'transfer' && !live[item.id] && !saved
+            ? <HistoryLog key={item.id} item={item} />
+            : <pre>{[...(item.logs || []), item.message].filter(Boolean).join('\n') || '重新载入后可查看并修改配置。'}</pre>}
         </div>
       )}
     </div>
   )
+}
+
+function HistoryLog({ item }) {
+  const [page, setPage] = useState(0)
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let current = true
+    setData(null)
+    setError('')
+    backend.tools.logs(item.id, page * 500).then((res) => {
+      if (current) setData(res)
+    }).catch((e) => { if (current) setError(e.message) })
+    return () => { current = false }
+  }, [item.id, page])
+  const logs = data?.items?.length ? data.items : item.logs || []
+  return <>
+    <div className="wb-line">
+      <span>已提交 {item.committed?.length || 0} 张 · 空表 {item.skipped?.length || 0} 张 · 待处理 {item.remaining?.length || 0} 张</span>
+      {item.checkpoint && <span>当前表分段已提交 {item.checkpoint.rows} 行</span>}
+      {data?.more && <button onClick={() => setPage(page + 1)}>更早日志</button>}
+      {page > 0 && <button onClick={() => setPage(page - 1)}>较新日志</button>}
+    </div>
+    <ToolError>{error || item.logWarning}</ToolError>
+    <pre>{[...logs, !page && item.message].filter(Boolean).join('\n')}</pre>
+  </>
 }

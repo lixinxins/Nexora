@@ -98,7 +98,17 @@ export function getDatabaseCommands(c) {
           )
             return
           const result = await c.connActions.deleteDatabase(connection, database)
-          if (result.success) syncChangedTables(connection.id, database.name, tables, 'delete')
+          if (result.success) {
+            syncChangedTables(connection.id, database.name, tables, 'delete')
+            const tabs = useDatabaseTabsStore.getState()
+            for (const tab of tabs.databaseTabs) {
+              if (tab.connectionId === connection.id && tab.databaseName === database.name)
+                tabs.closeDatabaseOverview(tab.id)
+            }
+            c.sidebarActions.forgetDatabase(m.databaseKey)
+            if (result.refreshFailed) c.showToast('info', '数据库已删除，列表刷新失败，请刷新连接')
+            else c.showToast('success', '已删除数据库“' + database.name + '”')
+          }
           return result
         },
         dangerous

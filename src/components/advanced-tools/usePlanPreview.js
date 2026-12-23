@@ -54,7 +54,15 @@ export function usePlanPreview(tools) {
     const report = (event) => {
       if (current.current !== task) return
       task.latest = event
-      if (!task.cancelling) setProgress(event)
+      if (task.cancelling) return
+      if (input.mode !== 'transfer') return setProgress(event)
+      // 同一帧只展示最后一条进度，取消检查仍在后端逐表执行。
+      if (task.frame == null) {
+        task.frame = requestAnimationFrame(() => {
+          task.frame = null
+          if (current.current === task && !task.cancelling) setProgress(task.latest)
+        })
+      }
     }
     try {
       const request = input.op === 'plan' ? backend.tools.results : backend.tools.preview
@@ -66,6 +74,7 @@ export function usePlanPreview(tools) {
       if (!task.cancelling) throw error
       return null
     } finally {
+      if (task.frame != null) cancelAnimationFrame(task.frame)
       current.current = null
       setProgress(null)
       tools.onBusyChange(false)

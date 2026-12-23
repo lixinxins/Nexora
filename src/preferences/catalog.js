@@ -135,6 +135,13 @@ const sections = [
         field('reconnect', '断线自动重连', false),
         number('metadataTTL', '表结构缓存时间', 60, 0, 3600, '秒', '设为 0 可关闭缓存')
       ]),
+      group('数据库连接池', [
+        number('poolGlobalMax', '全局池连接上限', 50, 2, 500, '个', '网络数据库共用此上限。独占会话、本地数据库、驱动监控和取消查询的控制连接不计入池内。'),
+        number('poolMax', '单个连接配置上限', 10, 2, 100, '个', '同一连接下的所有数据库共用，实际数量受全局上限约束。'),
+        number('poolWait', '等待可用连接', 10, 1, 120, '秒', '达到上限时等待归还的时间，建立网络连接使用连接超时设置。'),
+        number('poolIdle', '空闲连接回收时间', 5, 1, 1440, '分钟'),
+        number('poolLifetime', '连接最长使用时间', 30, 1, 1440, '分钟', '正在执行的操作不会中断，超期连接在归还后关闭。')
+      ]),
       group('资源管理器', [
         field('sort', '连接列表排序', 'manual', [
           ['manual', '手动排序'],
@@ -317,13 +324,13 @@ const sections = [
         number('batchSize', '每批传输记录数', 1000, 1, 10000, '行'),
         field(
           'transferWrite',
-          '默认写入方式',
-          'append',
+          '仅数据模式默认写入方式',
+          'replace',
           [
             ['append', '追加数据'],
             ['replace', '清空后写入']
           ],
-          '清空目标表仍需在当次传输中勾选确认'
+          '结构和数据模式会删除并重建同名目标表，执行前需确认'
         ),
         field('transferError', '传输发生错误时', 'pause', [
           ['pause', '暂停并等待处理'],
@@ -410,4 +417,7 @@ export const fields = pages
   .filter((row) => row.key)
 export const shortcuts = fields.filter((item) => item.shortcut)
 export const defaults = Object.fromEntries(fields.map(({ key, initial }) => [key, initial]))
-export const connectionKeys = pages.find((page) => page.id === 'database').groups[0].fields.map((row) => row.key)
+export const connectionKeys = pages.find((page) => page.id === 'database').groups
+  .filter(group => ['连接与缓存', '数据库连接池'].includes(group.title))
+  .flatMap(group => group.fields.map(row => row.key))
+  .filter(key => key !== 'poolGlobalMax')

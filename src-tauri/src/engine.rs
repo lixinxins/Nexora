@@ -311,25 +311,34 @@ impl Dialect {
         Ok(match v {
             Value::Null => "NULL".to_owned(),
             Value::Bool(_) | Value::Number(_) => v.to_string(),
-            Value::String(s) => {
-                ensure!(!s.contains('\0'), "字符串包含空字符");
-                match self {
-                    My => format!(
-                        "CONVERT(X'{}' USING utf8mb4)",
-                        s.as_bytes()
-                            .iter()
-                            .map(|b| format!("{b:02x}"))
-                            .collect::<String>()
-                    ),
-                    Pg => format!("E'{}'", s.replace('\\', "\\\\").replace('\'', "''")),
-                    Lite => format!("'{}'", s.replace('\'', "''")),
+            Value::String(s) => match self {
+                // MySQL text literals use hex conversion, so embedded NUL bytes remain data.
+                My => format!(
+                    "CONVERT(X'{}' USING utf8mb4)",
+                    s.as_bytes()
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect::<String>()
+                ),
+                Pg => {
+                    ensure!(
+                        !s.contains('\0'),
+                        "文本字段包含空字符，PostgreSQL 不支持此字符"
+                    );
+                    format!("E'{}'", s.replace('\\', "\\\\").replace('\'', "''"))
                 }
-            }
+                Lite if s.contains('\0') => {
+                    let hex = s
+                        .as_bytes()
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect::<String>();
+                    format!("CAST(X'{hex}' AS TEXT)")
+                }
+                Lite => format!("'{}'", s.replace('\'', "''")),
+            },
             Value::Object(m) if m.len() == 2 && v["base64"].is_string() && v["size"].is_u64() => {
-                use base64::Engine;
-                let data = base64::engine::general_purpose::STANDARD
-                    .decode(v["base64"].as_str().unwrap_or_default())?;
-                ensure!(v["size"] == data.len(), "二进制字段长度不一致");
+                let data = binary_bytes(v)?;
                 let hex = data.iter().map(|b| format!("{b:02x}")).collect::<String>();
                 if self == Pg {
                     format!("decode('{hex}','hex')")
@@ -339,6 +348,47 @@ impl Dialect {
             }
             _ => bail!("请使用普通文本、数字或有效的二进制字段"),
         })
+    }
+}
+
+#[cfg(test)]
+mod literal_tests {
+    use super::*;
+
+    #[test]
+    fn mysql_string_literal_preserves_embedded_nul() {
+        assert_eq!(
+            My.lit(&json!("a\0b")).unwrap(),
+            "CONVERT(X'610062' USING utf8mb4)"
+        );
+    }
+
+    #[test]
+    fn postgres_string_literal_reports_embedded_nul() {
+        let error = Pg.lit(&json!("a\0b")).unwrap_err();
+        assert!(error.to_string().contains("PostgreSQL 不支持此字符"));
+    }
+
+    #[test]
+    fn mysql_parameter_preserves_embedded_nul() -> Result<()> {
+        assert_eq!(
+            mysql_value(&json!("a\0b"))?,
+            mysql::Value::Bytes(b"a\0b".to_vec())
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn sqlite_parameter_insert_preserves_nul_and_binary_bytes() -> Result<()> {
+        let mut db = Db::Lite(Connection::open_in_memory()?);
+        db.command("CREATE TABLE items (text_value TEXT, blob_value BLOB)")?;
+        let columns = vec!["text_value".to_owned(), "blob_value".to_owned()];
+        let row = vec![json!("before\0after"), binary(&[0, 255, 1])];
+        assert_eq!(db.insert_rows("items", &columns, &[], &[row])?, 1);
+        let data = db.exec("SELECT text_value, blob_value FROM items", 1)?;
+        assert_eq!(data.rows[0][0], json!("before\0after"));
+        assert_eq!(data.rows[0][1], binary(&[0, 255, 1]));
+        Ok(())
     }
 }
 impl Db {
@@ -378,9 +428,11 @@ impl Db {
                     .is_match(start)
             {
                 let cursor = format!("nx_{}", uuid::Uuid::new_v4().simple());
-                client.batch_execute(&format!(
-                    "DECLARE {cursor} NO SCROLL CURSOR WITH HOLD FOR {sql}"
-                ))?;
+                client
+                    .batch_execute(&format!(
+                        "DECLARE {cursor} NO SCROLL CURSOR WITH HOLD FOR {sql}"
+                    ))
+                    .map_err(pg_error)?;
                 let result = (|| -> Result<Data> {
                     let mut out = Data {
                         stream: true,
@@ -388,8 +440,9 @@ impl Db {
                     };
                     loop {
                         let mut n = 0;
-                        for part in
-                            client.simple_query(&format!("FETCH FORWARD 1024 FROM {cursor}"))?
+                        for part in client
+                            .simple_query(&format!("FETCH FORWARD 1024 FROM {cursor}"))
+                            .map_err(pg_error)?
                         {
                             match part {
                                 PgMsg::RowDescription(cols) if out.names.is_empty() => {
@@ -450,10 +503,15 @@ impl Db {
                         for n in 0..out.names.len() {
                             fields.push(match row.get_ref(n)? {
                                 ValueRef::Null => Value::Null,
-                                ValueRef::Integer(v) if v.unsigned_abs() > 9007199254740991 => {
+                                ValueRef::Integer(v)
+                                    if sink.is_none() && v.unsigned_abs() > 9007199254740991 =>
+                                {
                                     json!(v.to_string())
                                 }
                                 ValueRef::Integer(v) => json!(v),
+                                ValueRef::Real(v) if sink.is_some() && !v.is_finite() => {
+                                    bail!("源字段 {} 包含无法无损传输的非有限浮点数", out.names[n])
+                                }
                                 ValueRef::Real(v) => json!(v),
                                 ValueRef::Text(v) => bytes(v),
                                 ValueRef::Blob(v) => binary(v),
@@ -515,14 +573,7 @@ impl Db {
                 }
             }
             Db::Pg(db, _) => {
-                for part in db.simple_query(sql).map_err(|e| {
-                    anyhow::anyhow!(
-                        "{}",
-                        e.as_db_error()
-                            .map(|d| d.message().to_string())
-                            .unwrap_or_else(|| e.to_string())
-                    )
-                })? {
+                for part in db.simple_query(sql).map_err(pg_error)? {
                     match part {
                         PgMsg::RowDescription(cols) => {
                             out.names = cols.iter().map(|c| c.name().to_owned()).collect()
@@ -548,6 +599,79 @@ impl Db {
         self.exec(sql, 0)?;
         Ok(())
     }
+    pub fn insert_rows(
+        &mut self,
+        table: &str,
+        columns: &[String],
+        fields: &[&Value],
+        rows: &[Vec<Value>],
+    ) -> Result<u64> {
+        ensure!(!columns.is_empty(), "没有可写入字段");
+        ensure!(
+            rows.iter().all(|row| row.len() == columns.len()),
+            "字段数量与记录不匹配"
+        );
+        if rows.is_empty() {
+            return Ok(0);
+        }
+        let sql = insert_sql(self.kind(), table, columns, fields, rows.len());
+        self.execute_bound(&sql, fields, rows)
+    }
+
+    // 正常写入和暂停后的单条修正共用同一个预编译入口。无参数时也只执行一条。
+    pub(crate) fn execute_bound(
+        &mut self,
+        sql: &str,
+        fields: &[&Value],
+        rows: &[Vec<Value>],
+    ) -> Result<u64> {
+        match self {
+            Self::My(conn) => {
+                let statement = conn.prep(sql).context("预编译 SQL 失败")?;
+                let params = rows
+                    .iter()
+                    .flatten()
+                    .map(mysql_value)
+                    .collect::<Result<Vec<_>>>()?;
+                ensure!(
+                    statement.num_params() as usize == params.len(),
+                    "请保留原参数数量和顺序，或选择带值编辑"
+                );
+                conn.exec_drop(&statement, mysql::Params::from(params))?;
+                let affected = conn.affected_rows();
+                if !sql.starts_with("CREATE ") {
+                    check_mysql_warnings(conn)?;
+                }
+                Ok(affected)
+            }
+            Self::Lite(conn) => {
+                let mut statement = conn.prepare_cached(sql)?;
+                let params = rows
+                    .iter()
+                    .flatten()
+                    .map(sqlite_value)
+                    .collect::<Result<Vec<_>>>()?;
+                Ok(statement.execute(rusqlite::params_from_iter(params))? as u64)
+            }
+            Self::Pg(client, _) => {
+                let mut params = Vec::with_capacity(rows.len() * fields.len());
+                for (i, row) in rows.iter().enumerate() {
+                    ensure!(fields.len() == row.len(), "目标字段信息不完整");
+                    for (n, value) in row.iter().enumerate() {
+                        params.push(PgParam::new(value, text(fields[n], "type")).with_context(
+                            || format!("批内第 {} 行，字段 {}", i + 1, text(fields[n], "name")),
+                        )?);
+                    }
+                }
+                let statement = client.prepare(sql).map_err(pg_error)?;
+                let refs = params
+                    .iter()
+                    .map(|p| p as &(dyn postgres::types::ToSql + Sync))
+                    .collect::<Vec<_>>();
+                Ok(client.execute(&statement, &refs).map_err(pg_error)?)
+            }
+        }
+    }
     pub fn names(&mut self) -> Result<Vec<String>> {
         let sql = match self.kind() {
             Lite => return Ok(vec!["main".into()]),
@@ -565,6 +689,170 @@ impl Db {
     }
 }
 
+// 进度、SQL 编辑器和驱动共用这份实际语句，参数值由驱动绑定。
+pub(crate) fn insert_sql(
+    d: Dialect,
+    table: &str,
+    columns: &[String],
+    fields: &[&Value],
+    count: usize,
+) -> String {
+    let names = columns
+        .iter()
+        .map(|name| d.ident(name))
+        .collect::<Vec<_>>()
+        .join(",");
+    let override_id = identity_clause(d, fields);
+    let mut sql = format!("INSERT INTO {table} ({names}){override_id} VALUES ");
+    if d == Pg {
+        use std::fmt::Write;
+        for i in 0..count {
+            if i > 0 {
+                sql.push(',');
+            }
+            sql.push('(');
+            for n in 0..columns.len() {
+                if n > 0 {
+                    sql.push(',');
+                }
+                let _ = write!(sql, "${}", i * columns.len() + n + 1);
+            }
+            sql.push(')');
+        }
+    } else {
+        let group = format!("({})", vec!["?"; columns.len()].join(","));
+        sql.push_str(&vec![group; count].join(","));
+    }
+    sql
+}
+
+pub(crate) fn identity_clause(d: Dialect, fields: &[&Value]) -> &'static str {
+    if d == Pg
+        && fields
+            .iter()
+            .any(|f| f["extra"] == "ALWAYS" && f["auto"] == true)
+    {
+        " OVERRIDING SYSTEM VALUE"
+    } else {
+        ""
+    }
+}
+
+fn pg_error(err: postgres::Error) -> anyhow::Error {
+    if let Some(db) = err.as_db_error() {
+        let column = db
+            .column()
+            .map(|name| format!("，字段 {name}"))
+            .unwrap_or_default();
+        anyhow::anyhow!("{}{} · {}", db.code().code(), column, db.message())
+    } else {
+        err.into()
+    }
+}
+
+pub(crate) fn check_mysql_warnings(conn: &mut mysql::Conn) -> Result<()> {
+    if conn.warnings() > 0 {
+        let warnings: Vec<(String, u16, String)> = conn.query("SHOW WARNINGS")?;
+        if let Some((_, code, message)) = warnings.iter().find(|(level, _, _)| level != "Note") {
+            bail!("数据库写入警告 {code} · {message}");
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn binary_bytes(value: &Value) -> Result<Vec<u8>> {
+    use base64::Engine;
+    let data = base64::engine::general_purpose::STANDARD
+        .decode(value["base64"].as_str().context("无效二进制数据")?)?;
+    ensure!(value["size"] == data.len(), "二进制字段长度不一致");
+    Ok(data)
+}
+
+#[derive(Debug)]
+enum PgParam<'a> {
+    Null,
+    Text(std::borrow::Cow<'a, str>),
+    Binary(Vec<u8>),
+}
+
+impl<'a> PgParam<'a> {
+    fn new(value: &'a Value, ty: &str) -> Result<Self> {
+        Ok(match value {
+            Value::Null => Self::Null,
+            Value::String(s) if ty == "BYTEA" => Self::Binary(s.as_bytes().to_vec()),
+            Value::String(s) => {
+                ensure!(
+                    !s.contains('\0'),
+                    "PostgreSQL 文本不支持空字符，请使用 BYTEA"
+                );
+                Self::Text(s.as_str().into())
+            }
+            Value::Number(_) | Value::Bool(_) => Self::Text(value.to_string().into()),
+            Value::Object(_) if ty == "BYTEA" => Self::Binary(binary_bytes(value)?),
+            _ => bail!("二进制数据需要 BYTEA 目标列"),
+        })
+    }
+}
+
+// 文本参数交给服务器的类型输入函数解析，BYTEA 直接传递原始字节。
+impl postgres::types::ToSql for PgParam<'_> {
+    fn to_sql(
+        &self,
+        ty: &postgres::types::Type,
+        out: &mut bytes::BytesMut,
+    ) -> std::result::Result<postgres::types::IsNull, Box<dyn std::error::Error + Sync + Send>>
+    {
+        use postgres::types::{IsNull, Type};
+        match self {
+            Self::Null => return Ok(IsNull::Yes),
+            Self::Text(v) => out.extend_from_slice(v.as_bytes()),
+            Self::Binary(v) if *ty == Type::BYTEA => out.extend_from_slice(v),
+            Self::Binary(_) => return Err("二进制数据需要 BYTEA 目标列".into()),
+        }
+        Ok(IsNull::No)
+    }
+
+    fn accepts(_: &postgres::types::Type) -> bool {
+        true
+    }
+
+    fn encode_format(&self, _: &postgres::types::Type) -> postgres::types::Format {
+        use postgres::types::Format;
+        if matches!(self, Self::Binary(_)) {
+            Format::Binary
+        } else {
+            Format::Text
+        }
+    }
+
+    postgres::types::to_sql_checked!();
+}
+fn mysql_value(value: &Value) -> Result<mysql::Value> {
+    Ok(match value {
+        Value::Null => mysql::Value::NULL,
+        Value::Bool(value) => mysql::Value::Int(i64::from(*value)),
+        Value::Number(value) if value.is_i64() => mysql::Value::Int(value.as_i64().unwrap()),
+        Value::Number(value) if value.is_u64() => mysql::Value::UInt(value.as_u64().unwrap()),
+        Value::Number(value) => mysql::Value::Double(value.as_f64().context("数字无效")?),
+        Value::String(value) => mysql::Value::Bytes(value.as_bytes().to_vec()),
+        Value::Object(_) => mysql::Value::Bytes(binary_bytes(value)?),
+        _ => bail!("不支持的迁移数据类型"),
+    })
+}
+
+fn sqlite_value(value: &Value) -> Result<rusqlite::types::Value> {
+    use rusqlite::types::Value as Sql;
+    Ok(match value {
+        Value::Null => Sql::Null,
+        Value::Bool(value) => Sql::Integer(i64::from(*value)),
+        Value::Number(value) if value.is_i64() => Sql::Integer(value.as_i64().unwrap()),
+        Value::Number(value) if value.is_u64() => bail!("超出 SQLite 有符号整数范围"),
+        Value::Number(value) => Sql::Real(value.as_f64().context("数字无效")?),
+        Value::String(value) => Sql::Text(value.clone()),
+        Value::Object(_) => Sql::Blob(binary_bytes(value)?),
+        _ => bail!("不支持的迁移数据类型"),
+    })
+}
 pub fn open(state: &Backend, i: &Value, test: bool) -> Result<Value> {
     let key = i["connectionId"].as_i64().or(i["id"].as_i64());
     let mut c = match key {
@@ -575,8 +863,7 @@ pub fn open(state: &Backend, i: &Value, test: bool) -> Result<Value> {
     // 重新打开连接时丢弃旧的复用连接，确保使用最新凭据
     if !test {
         if let Some(k) = key {
-            let prefix = format!("{k}/");
-            lock(&state.shared)?.retain(|cache, _| !cache.starts_with(&prefix));
+            state.pool.invalidate(k)?;
         }
     }
     let mut names = vec![];
@@ -588,11 +875,13 @@ pub fn open(state: &Backend, i: &Value, test: bool) -> Result<Value> {
             return crate::rdp::probe(&c);
         }
         engine if drivers::supported(engine) => {
-            let mut driver = drivers::Driver::new(c.clone())?;
-            names = driver.names()?;
-            if !test {
-                lock(&state.drivers)?
-                    .insert(key.context("缺少连接标识")?, Arc::new(Mutex::new(driver)));
+            if test {
+                names = drivers::Driver::new(c.clone())?.names()?;
+            } else {
+                let id = key.context("缺少连接标识")?;
+                let profile = drivers::Profile::new(c.clone(), state.pool.generation(id)?)?;
+                names = profile.names(state, id)?;
+                lock(&state.drivers)?.insert(id, Arc::new(profile));
             }
         }
         _ => {
@@ -600,7 +889,7 @@ pub fn open(state: &Backend, i: &Value, test: bool) -> Result<Value> {
             names = client.names()?;
             if !test && matches!(client, Db::Lite(_)) {
                 let key = key.context("缺少连接标识")?;
-                lock(&state.local)?.insert(key, Arc::new(Mutex::new(client)));
+                lock(&state.local)?.insert(key, pool::standalone(client));
             }
         }
     }

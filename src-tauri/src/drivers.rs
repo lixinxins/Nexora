@@ -1,5 +1,8 @@
 // 独立驱动不借用 MySQL/SQLite 方言。只有具备行定位和事务语义的驱动可走表编辑通道。
 use crate::*;
+mod reuse;
+pub use reuse::Profile;
+use reuse::{DmConnection, MsConnection};
 use engine::Data;
 use mongodb::{
     bson::{Document, doc},
@@ -17,7 +20,12 @@ pub fn supported(name: &str) -> bool {
 pub struct Driver {
     cfg: Value,
     duck: Option<duckdb::Connection>,
-    mongo: Option<Mongo>,
+    mongo: Option<Arc<Mongo>>,
+    redis_conn: Option<redis::Connection>,
+    http: Option<Arc<reqwest::blocking::Client>>,
+    ms: Option<MsConnection>,
+    dm: Option<DmConnection>,
+    discard: bool,
     timeout: Duration,
 }
 fn quote(v: &str) -> String {
@@ -43,6 +51,9 @@ fn strings(data: Data) -> Result<Vec<String>> {
 }
 impl Driver {
     pub fn new(cfg: Value) -> Result<Self> {
+        Self::build(cfg, None)
+    }
+    fn build(cfg: Value, mongo: Option<Arc<Mongo>>) -> Result<Self> {
         let timeout = Duration::from_secs(
             cfg["preferences"]["connectTimeout"]
                 .as_u64()
@@ -52,7 +63,12 @@ impl Driver {
         let mut d = Self {
             cfg,
             duck: None,
-            mongo: None,
+            mongo,
+            redis_conn: None,
+            http: None,
+            ms: None,
+            dm: None,
+            discard: false,
             timeout,
         };
         let c = &d.cfg;
@@ -89,7 +105,14 @@ impl Driver {
                     c["ssh"]["enabled"] != true,
                     "MongoDB 多连接池需要独立的 SSH 转发端口"
                 );
+                if d.mongo.is_some() {
+                    return Ok(d);
+                }
                 let mut opts = ClientOptions::default();
+                let limits = pool::Limits::read(&c["preferences"]);
+                opts.max_pool_size = Some(limits.max.min(limits.global) as u32);
+                opts.min_pool_size = Some(0);
+                opts.max_idle_time = Some(limits.idle);
                 opts.hosts = vec![ServerAddress::Tcp {
                     host: host.to_owned(),
                     port: Some(d.port()?),
@@ -120,7 +143,7 @@ impl Driver {
                     }
                     opts.tls = Some(Tls::Enabled(settings));
                 }
-                d.mongo = Some(Mongo::with_options(opts)?);
+                d.mongo = Some(Arc::new(Mongo::with_options(opts)?));
             }
             "达梦" => ensure!(!tls, "达梦适配器无法验证指定 TLS 配置，已停止连接"),
             _ => (),
@@ -143,7 +166,13 @@ impl Driver {
             Ok((required(&self.cfg, "host")?.into(), self.port()?))
         }
     }
-    fn redis(&self, name: &str) -> Result<redis::Connection> {
+    fn redis(&mut self, name: &str) -> Result<&mut redis::Connection> {
+        if self.redis_conn.is_none() {
+            self.redis_conn = Some(self.open_redis(if name.is_empty() {"0"} else {name})?);
+        }
+        self.redis_conn.as_mut().context("Redis 未连接")
+    }
+    fn open_redis(&self, name: &str) -> Result<redis::Connection> {
         let (host, port) = self.endpoint()?;
         let addr = if self.cfg["ssl"]["enabled"] == true {
             redis::ConnectionAddr::TcpTls {
@@ -176,9 +205,9 @@ impl Driver {
         match self.kind(){
             "MongoDB"=>Ok(self.mongo.as_ref().context("未连接")?.list_database_names().run()?),
             "Redis"=>{
-                let mut conn=self.redis(if name.is_empty(){"0"}else{&name})?;
-                redis::cmd("PING").query::<String>(&mut conn)?;
-                let config=redis::cmd("CONFIG").arg("GET").arg("databases").query::<Vec<String>>(&mut conn);
+                let conn=self.redis(if name.is_empty(){"0"}else{&name})?;
+                redis::cmd("PING").query::<String>(conn)?;
+                let config=redis::cmd("CONFIG").arg("GET").arg("databases").query::<Vec<String>>(conn);
                 let count=config.ok().and_then(|cfg|cfg.get(1)?.parse::<u32>().ok());
                 Ok(match count{Some(n)=>(0..n.min(10000)).map(|x|x.to_string()).collect(),None=>vec![if name.is_empty(){"0".into()}else{name}]})
             }
@@ -193,11 +222,11 @@ impl Driver {
         let names=match self.kind(){
             "MongoDB"=>self.mongo.as_ref().context("未连接")?.database(name).list_collection_names().run()?,
             "Redis"=>{
-                let mut conn=self.redis(name)?;
+                let conn=self.redis(name)?;
                 let mut cursor=0u64;
                 let mut keys=std::collections::BTreeSet::new();
                 loop{
-                    let (next,items):(u64,Vec<String>)=redis::cmd("SCAN").arg(cursor).arg("COUNT").arg(500).query(&mut conn)?;
+                    let (next,items):(u64,Vec<String>)=redis::cmd("SCAN").arg(cursor).arg("COUNT").arg(500).query(conn)?;
                     keys.extend(items);
                     ensure!(keys.len()<=100000,"键数量超过十万，请通过 SCAN 分批读取");
                     cursor=next;
@@ -270,17 +299,24 @@ impl Driver {
                 Ok(data)
             }
             "Redis" => {
-                let mut conn = self.redis(name)?;
                 let tokens = if sql.trim_start().starts_with('[') {
                     serde_json::from_str::<Vec<String>>(sql)?
                 } else {
                     sql.split_whitespace().map(str::to_owned).collect()
                 };
-                let mut cmd = redis::cmd(tokens.first().context("请输入 Redis 命令")?);
+                let verb = tokens.first().context("请输入 Redis 命令")?;
+                // 未知命令和可能改变认证、选库、订阅、事务状态的命令不跨请求复用。
+                if !matches!(verb.to_ascii_uppercase().as_str(),
+                    "GET"|"SET"|"MGET"|"MSET"|"HGET"|"HSET"|"HGETALL"|"DEL"|"EXISTS"|"EXPIRE"|
+                    "SCARD"|"SMEMBERS"|"LRANGE"|"ZRANGE"|"PING"|"TYPE"|"TTL"|"SCAN"|"DBSIZE"|"INCR"|"DECR") {
+                    self.discard = true;
+                }
+                let conn = self.redis(name)?;
+                let mut cmd = redis::cmd(verb);
                 for v in &tokens[1..] {
                     cmd.arg(v);
                 }
-                let response = cmd.query::<redis::Value>(&mut conn)?;
+                let response = cmd.query::<redis::Value>(conn)?;
                 Ok(values(&["结果"], vec![json!([redis_value(response)])]))
             }
             "MongoDB" => {
@@ -305,24 +341,29 @@ impl Driver {
                 url.set_host(Some(&host))?;
                 url.set_port(Some(port))
                     .map_err(|_| anyhow::anyhow!("无效端口"))?;
-                let mut builder = reqwest::blocking::Client::builder()
-                    .timeout(self.timeout)
-                    .redirect(reqwest::redirect::Policy::none());
-                let ssl = &c["ssl"];
-                if secure && !text(ssl, "caPath").is_empty() {
-                    builder = builder.add_root_certificate(reqwest::Certificate::from_pem(
-                        &std::fs::read(text(ssl, "caPath"))?,
-                    )?);
+                if self.http.is_none() {
+                    let mut builder = reqwest::blocking::Client::builder()
+                        .timeout(self.timeout)
+                        // SSH 使用一次性本地转发端口，不保留旧端口的空闲套接字。
+                        .pool_max_idle_per_host(usize::from(c["ssh"]["enabled"] != true))
+                        .pool_idle_timeout(pool::Limits::read(&c["preferences"]).idle)
+                        .redirect(reqwest::redirect::Policy::none());
+                    let ssl = &c["ssl"];
+                    if secure && !text(ssl, "caPath").is_empty() {
+                        builder = builder.add_root_certificate(reqwest::Certificate::from_pem(
+                            &std::fs::read(text(ssl, "caPath"))?,
+                        )?);
+                    }
+                    if secure && (!text(ssl, "certPath").is_empty() || !text(ssl, "keyPath").is_empty())
+                    {
+                        builder = builder.identity(reqwest::Identity::from_pkcs8_pem(
+                            &std::fs::read(required(ssl, "certPath")?)?,
+                            &std::fs::read(required(ssl, "keyPath")?)?,
+                        )?);
+                    }
+                    self.http = Some(Arc::new(builder.build()?));
                 }
-                if secure && (!text(ssl, "certPath").is_empty() || !text(ssl, "keyPath").is_empty())
-                {
-                    builder = builder.identity(reqwest::Identity::from_pkcs8_pem(
-                        &std::fs::read(required(ssl, "certPath")?)?,
-                        &std::fs::read(required(ssl, "keyPath")?)?,
-                    )?);
-                }
-                let body = builder
-                    .build()?
+                let body = self.http.as_ref().context("ClickHouse 未连接")?
                     .post(url)
                     .basic_auth(user, Some(password))
                     .query(&[
@@ -352,95 +393,30 @@ impl Driver {
                 })
             }
             "SQL Server" => {
-                let (host, port) = self.endpoint()?;
-                let mut cfg = tiberius::Config::new();
-                cfg.host(host);
-                cfg.port(port);
-                cfg.authentication(tiberius::AuthMethod::sql_server(user, password));
-                if !name.is_empty() {
-                    cfg.database(name);
+                if self.ms.is_none() {
+                    let (host, port) = self.endpoint()?;
+                    let mut cfg = tiberius::Config::new();
+                    cfg.host(host);
+                    cfg.port(port);
+                    cfg.authentication(tiberius::AuthMethod::sql_server(user, password));
+                    if !name.is_empty() {
+                        cfg.database(name);
+                    }
+                    if secure {
+                        cfg.encryption(tiberius::EncryptionLevel::Required);
+                    } else {
+                        cfg.encryption(tiberius::EncryptionLevel::NotSupported);
+                    }
+                    self.ms = Some(MsConnection::connect(cfg,self.timeout)?);
                 }
-                if secure {
-                    cfg.encryption(tiberius::EncryptionLevel::Required);
-                } else {
-                    cfg.encryption(tiberius::EncryptionLevel::NotSupported);
-                }
-                let rt = tokio::runtime::Builder::new_current_thread()
-                    .enable_all()
-                    .build()?;
-                rt.block_on(async {
-                    tokio::time::timeout(self.timeout, async {
-                        let tcp = tokio::net::TcpStream::connect(cfg.get_addr()).await?;
-                        let mut conn = tiberius::Client::connect(cfg, tcp.compat_write()).await?;
-                        let mut stream = conn.simple_query(sql).await?;
-                        let names = stream
-                            .columns()
-                            .await?
-                            .unwrap_or_default()
-                            .iter()
-                            .map(|c| c.name().to_string())
-                            .collect::<Vec<_>>();
-                        let mut data = Data {
-                            names,
-                            ..Default::default()
-                        };
-                        for (index, rows) in stream.into_results().await?.into_iter().enumerate() {
-                            let mut set = Data::default();
-                            if let Some(row) = rows.first() {
-                                set.names =
-                                    row.columns().iter().map(|c| c.name().to_string()).collect();
-                            }
-                            for row in rows {
-                                set.rows
-                                    .push(Value::Array(row.into_iter().map(ms_value).collect()));
-                            }
-                            if index == 0 {
-                                data.rows = set.rows;
-                            } else if !set.names.is_empty() {
-                                data.outputs.push(set);
-                            }
-                        }
-                        Ok::<_, anyhow::Error>(data)
-                    })
-                    .await?
-                })
+                self.ms.as_mut().context("SQL Server 未连接")?.query(sql,self.timeout)
             }
             "达梦" => {
-                use std::{
-                    io::Write,
-                    process::{Command, Stdio},
-                };
-                let (host, port) = self.endpoint()?;
-                let mut child = Command::new("python3")
-                    .args(["-I", "-c", include_str!("dm_bridge.py")])
-                    .stdin(Stdio::piped())
-                    .stdout(Stdio::piped())
-                    .stderr(Stdio::null())
-                    .spawn()
-                    .context("达梦需要 Python 3 和官方 dmPython 驱动")?;
-                let request = json!([host, port, user, password, name, sql]);
-                child
-                    .stdin
-                    .take()
-                    .context("无法连接达梦驱动")?
-                    .write_all(request.to_string().as_bytes())?;
-                let result = child.wait_with_output()?;
-                ensure!(
-                    result.status.success(),
-                    "请安装达梦官方客户端和 dmPython 驱动"
-                );
-                let data: Value = serde_json::from_slice(&result.stdout)?;
-                ensure!(
-                    data["success"] == true,
-                    "达梦执行失败：{}",
-                    text(&data, "error")
-                );
-                Ok(Data {
-                    names: serde_json::from_value(data["names"].clone())?,
-                    rows: array(&data, "rows").to_vec(),
-                    affected: data["affected"].as_u64().unwrap_or(0),
-                    ..Default::default()
-                })
+                if self.dm.is_none() {
+                    let (host, port) = self.endpoint()?;
+                    self.dm=Some(DmConnection::connect(json!([host,port,user,password,name]),self.timeout)?);
+                }
+                self.dm.as_mut().context("达梦未连接")?.query(sql)
             }
             _ => bail!("驱动不可用"),
         }
@@ -561,13 +537,13 @@ impl Driver {
         // Non-relational object statistics are requested only when opening details.
         if self.kind() == "Redis" {
             let key = required(i, "tableName")?;
-            let mut conn = self.redis(name)?;
+            let conn = self.redis(name)?;
             let (kind, ttl): (String, i64) = redis::pipe()
                 .cmd("TYPE")
                 .arg(key)
                 .cmd("TTL")
                 .arg(key)
-                .query(&mut conn)?;
+                .query(conn)?;
             ensure!(ttl != -2, "键已过期或不存在");
             return Ok(json!({"success":true,"stats":[{"name":key,"keyType":kind,"ttl":ttl}]}));
         }
@@ -707,9 +683,9 @@ impl Driver {
                 (values(&["_id", "文档"], records), total)
             }
             "Redis" => {
-                let mut conn = self.redis(name)?;
-                let kind = redis::cmd("TYPE").arg(table).query::<String>(&mut conn)?;
-                let ttl = redis::cmd("TTL").arg(table).query::<i64>(&mut conn)?;
+                let conn = self.redis(name)?;
+                let kind = redis::cmd("TYPE").arg(table).query::<String>(conn)?;
+                let ttl = redis::cmd("TTL").arg(table).query::<i64>(conn)?;
                 let mut cmd = match kind.as_str() {
                     "string" => redis::cmd("GET"),
                     "hash" => redis::cmd("HGETALL"),
@@ -725,7 +701,7 @@ impl Driver {
                 if kind == "zset" {
                     cmd.arg("WITHSCORES");
                 }
-                let v = redis_value(cmd.query(&mut conn)?);
+                let v = redis_value(cmd.query(conn)?);
                 (
                     values(
                         &["键", "类型", "过期秒数", "值"],
@@ -966,7 +942,17 @@ fn execute(
                 array(part, "parameters").is_empty(),
                 "此驱动暂不支持绑定参数"
             );
-            d.query(name, required(part, "sql")?)
+            // 任意 SQL 可以设置会话变量或创建临时表。未提供可靠会话重置的驱动
+            // 只复用工具生成的查询，编辑器执行后释放物理连接。
+            if matches!(d.kind(), "SQL Server" | "达梦") { d.discard = true; }
+            let result = d.query(name, required(part, "sql")?);
+            if result.is_err() {
+                // 继续执行下一条时，不能读取上一条超时命令的延迟响应。
+                d.ms = None;
+                d.dm = None;
+                d.redis_conn = None;
+            }
+            result
         })();
         part["durationMs"] = json!(tick.elapsed().as_millis());
         match result {

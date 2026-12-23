@@ -6,19 +6,45 @@ use engine::{
 use rfd::FileDialog;
 use std::{fs, io::Write, path::Path};
 use tauri::ipc::Channel;
+pub(crate) mod rows;
+
+#[derive(Debug)]
+pub(crate) struct Uncertain(pub &'static str);
+
+impl std::fmt::Display for Uncertain {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}结果未确认，请核对目标数据后再决定是否重试", self.0)
+    }
+}
 
 pub(crate) fn transaction<T>(db: &mut Db, op: impl FnOnce(&mut Db) -> Result<T>) -> Result<T> {
+    observed_transaction(db, |_| (), op)
+}
+
+pub(crate) fn observed_transaction<T>(
+    db: &mut Db,
+    show: impl Fn(&str),
+    op: impl FnOnce(&mut Db) -> Result<T>,
+) -> Result<T> {
+    show("BEGIN");
     db.command("BEGIN")?;
     match op(db) {
         Ok(v) => {
+            show("COMMIT");
             if let Err(e) = db.command("COMMIT") {
+                show("ROLLBACK");
                 let _ = db.command("ROLLBACK");
-                return Err(e);
+                return Err(e.context(Uncertain("COMMIT")));
             }
             Ok(v)
         }
         Err(e) => {
-            db.command("ROLLBACK")?;
+            show("ROLLBACK");
+            if let Err(rollback) = db.command("ROLLBACK") {
+                return Err(e
+                    .context(format!("回滚失败 · {rollback:#}"))
+                    .context(Uncertain("ROLLBACK")));
+            }
             Err(e)
         }
     }
@@ -49,13 +75,17 @@ pub fn copy_page(state: &Backend, i: &Value) -> Result<Value> {
         i["offset"].as_u64().unwrap_or(0) == 0,
         "传输按整表事务执行，请从头开始"
     );
-    let source = state.client_dedicated(a, from)?;
-    let dest = state.client_dedicated(b, to)?;
+    let source = state.client(a, from, false)?;
+    let dest = state.client(b, to, false)?;
     let src = json!({"schemaName":i["sourceSchemaName"],"tableName":name});
     let dst = json!({"schemaName":i["targetSchemaName"],"tableName":target});
     let cancelled = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let key = required(i, "taskId")?;
-    lock(&state.transfers)?.insert(key.into(), cancelled.clone());
+    {
+        let mut tasks = lock(&state.transfers)?;
+        ensure!(!tasks.contains_key(key), "重复任务");
+        tasks.insert(key.into(), cancelled.clone());
+    }
     let result = copy_table(
         &source,
         &dest,
@@ -71,7 +101,21 @@ pub fn copy_page(state: &Backend, i: &Value) -> Result<Value> {
 
 // 两个 ID 可能指向同一张表。根据数据库实际返回的库、表及服务端信息判断。
 pub(crate) fn identity(db: &mut Db, i: &Value) -> Result<Value> {
-    let table = required(i, "tableName")?;
+    let base = database_identity(db, i)?;
+    Ok(table_identity(&base, db.kind(), required(i, "tableName")?))
+}
+
+pub(crate) fn table_identity(base: &[Value], dialect: Dialect, table: &str) -> Value {
+    let mut key = base.to_vec();
+    key.push(match dialect {
+        Lite => json!(table.to_ascii_lowercase()),
+        My => json!(table.to_lowercase()),
+        Pg => json!(table),
+    });
+    Value::Array(key)
+}
+
+pub(crate) fn database_identity(db: &mut Db, i: &Value) -> Result<Vec<Value>> {
     Ok(match db.kind() {
         Lite => {
             let file = db.exec("PRAGMA database_list", 1)?.rows[0][2].clone();
@@ -80,37 +124,34 @@ pub(crate) fn identity(db: &mut Db, i: &Value) -> Result<Value> {
             if !path.is_empty() {
                 use std::os::unix::fs::MetadataExt;
                 let m = fs::metadata(path)?;
-                return Ok(json!([
-                    "sqlite",
-                    m.dev(),
-                    m.ino(),
-                    table.to_ascii_lowercase()
-                ]));
+                return Ok(vec![json!("sqlite"), json!(m.dev()), json!(m.ino())]);
             }
-            json!(["sqlite", path.to_lowercase(), table.to_ascii_lowercase()])
+            vec![json!("sqlite"), json!(path.to_lowercase())]
         }
-        My => json!([
-            "mysql",
-            db.exec("SELECT @@hostname,@@port,lower(database())", 1)?
-                .rows,
-            table.to_lowercase()
-        ]),
-        Pg => json!([
-            "pg",
-            db.exec(
-                "SELECT current_database(),inet_server_addr(),inet_server_port()",
-                1
-            )?
-            .rows,
-            i["schemaName"].as_str().unwrap_or("public"),
-            table
-        ]),
+        My => vec![
+            json!("mysql"),
+            json!(
+                db.exec("SELECT @@hostname,@@port,lower(database())", 1)?
+                    .rows
+            ),
+        ],
+        Pg => vec![
+            json!("pg"),
+            json!(
+                db.exec(
+                    "SELECT current_database(),inet_server_addr(),inet_server_port()",
+                    1
+                )?
+                .rows
+            ),
+            json!(i["schemaName"].as_str().unwrap_or("public")),
+        ],
     })
 }
 
 fn copy_table(
-    source: &Arc<Mutex<Db>>,
-    dest: &Arc<Mutex<Db>>,
+    source: &Mutex<Db>,
+    dest: &Mutex<Db>,
     src: &Value,
     dst: &Value,
     clear: bool,
@@ -124,30 +165,43 @@ fn copy_table(
         );
         Ok::<_, anyhow::Error>(())
     };
-    let (src_id, data) = {
+    let (src_id, source_kind, source_types, data) = {
         let mut db = lock(source)?;
         let id = identity(&mut db, src)?;
         let table = db.kind().table(src)?;
         check()?;
         // 清空目标前完成单次源读取，避免 OFFSET 漂移，超出内存页的记录写入匿名临时文件。
         let fields = catalog::table(&mut db, src)?;
-        let columns = array(&fields, "columns")
+        let source_fields = array(&fields, "columns")
             .iter()
             .filter(|f| f["generated"] != true)
-            .map(|f| db.kind().ident(text(f, "name")))
+            .collect::<Vec<_>>();
+        let columns = source_fields
+            .iter()
+            .map(|f| rows::projection(db.kind(), f))
+            .collect::<Vec<_>>();
+        let types = source_fields
+            .iter()
+            .map(|f| rows::column_type(f).to_owned())
             .collect::<Vec<_>>();
         ensure!(!columns.is_empty(), "源表没有可复制字段");
-        let data = db.stream(
+        let mut data = rows::cache(
+            &mut db,
             &format!("SELECT {} FROM {table}", columns.join(",")),
             batch_size,
+            &check,
         )?;
-        (id, data)
+        data.names = source_fields
+            .iter()
+            .map(|f| text(f, "name").to_owned())
+            .collect();
+        (id, db.kind(), types, data)
     };
     let mut db = lock(dest)?;
     let d = db.kind();
     let dst_id = identity(&mut db, dst)?;
     ensure!(
-        src_id != dst_id || (d == Lite && src_id[1] == "" && !Arc::ptr_eq(source, dest)),
+        src_id != dst_id || (d == Lite && src_id[1] == "" && !std::ptr::eq(source, dest)),
         "源表与目标表相同，已阻止传输"
     );
     let table = d.table(dst)?;
@@ -158,26 +212,41 @@ fn copy_table(
     );
     let names = data.names.clone();
     let count = data.rows.len() + data.extra;
-    ensure!(
-        names.iter().all(|n| array(&meta, "columns")
-            .iter()
-            .any(|f| text(f, "name") == n && f["generated"] != true)),
-        "目标表缺少匹配的可写字段，未改动数据"
-    );
+    check()?;
+    if count == 0 {
+        return Ok(
+            json!({"success":true,"writtenRows":0,"readRows":0,"nextOffset":0,"done":true,
+            "emptySource":true,"message":"源查询无数据，已自动跳过数据传输"}),
+        );
+    }
+    let fields = rows::writable_fields(&meta, &names)?;
+    ensure!(names.len() == source_types.len(), "源字段数量已变化");
+    rows::prepare_session(&mut db, &fields)?;
     transaction(&mut db, |db| {
         check()?;
         if clear {
+            rows::check_replace(db, dst)?;
             db.command(&format!("DELETE FROM {table}"))?;
         }
+        let mut batch = rows::Batch::new(&table, &names, &fields, batch_size);
+        let mut index = 0;
         data.each(|row| {
             check()?;
-            db.command(&insert(
-                d,
-                &table,
-                &names,
-                row.as_array().context("无效记录")?,
-            )?)
+            index += 1;
+            let row = row.as_array().context("无效记录")?;
+            ensure!(row.len() == names.len(), "第 {index} 行字段数量不符");
+            let values = row
+                .iter()
+                .enumerate()
+                .map(|(n, v)| {
+                    rows::convert(v, source_kind, &source_types[n], d, fields[n], "")
+                        .with_context(|| format!("目标表 {table} 第 {index} 行字段 {}", names[n]))
+                })
+                .collect::<Result<Vec<_>>>()?;
+            batch.push(db, values)
         })?;
+        check()?;
+        batch.flush(db)?;
         check()
     })?;
     Ok(json!({"success":true,"writtenRows":count,"readRows":count,"nextOffset":count,"done":true}))
@@ -861,7 +930,7 @@ fn excel(data: engine::Data, header: bool, progress: Progress<'_>) -> Result<Vec
 }
 
 // 按数据库方言识别脚本边界，保留字符串、注释和存储程序内的分号。
-fn statements(sql: &str, d: Dialect) -> Result<Vec<(&str, String)>> {
+pub(crate) fn statements(sql: &str, d: Dialect) -> Result<Vec<(&str, String)>> {
     let sql = sql.trim_start_matches('\u{feff}');
     let mut out = vec![];
     let (mut start, mut n) = (0, 0);

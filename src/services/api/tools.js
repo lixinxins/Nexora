@@ -13,6 +13,7 @@ export const tools = {
   preview: (input, progress = () => {}) => request('tools_transfer_plan', input, progress),
   routine: (input) => request('tools_routine', input),
   saveImage: (name, content) => request('tools_save_image', { name, content }),
+  logs: (key, offset = 0) => request('tools_store', { op: 'logs', kind: 'job', key, offset }),
   list: async (kind, scope, offset, limit) =>
     (await request('tools_store', { op: 'list', kind, scope, offset, limit })).items,
   store: (kind, item) => request('tools_store', { op: 'save', kind, item }),

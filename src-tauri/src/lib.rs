@@ -7,6 +7,7 @@ mod drivers;
 mod engine;
 mod files;
 mod library;
+mod pool;
 mod queries;
 mod remote;
 mod rdp;
@@ -55,14 +56,15 @@ struct Backend {
     db: Mutex<Connection>,
     secrets: Map<i64, Value>,
     open: Map<i64, Vec<String>>,
-    drivers: Map<i64, Arc<Mutex<drivers::Driver>>>,
-    local: Map<i64, Arc<Mutex<engine::Db>>>,
-    shared: Map<String, Arc<Mutex<engine::Db>>>,
+    drivers: Map<i64, Arc<drivers::Profile>>,
+    local: Map<i64, pool::Handle>,
+    pool: Arc<pool::Pool>,
     sessions: Map<String, Arc<Mutex<queries::Session>>>,
     jobs: Map<String, Arc<queries::Job>>,
     cursors: Map<String, queries::Cursor>,
     pages: Map<String, Arc<tables::Page>>,
-    decisions: Map<String, std::sync::mpsc::SyncSender<String>>,
+    decisions: Map<String, tools::PendingDecision>,
+    transfer_pauses: Map<String, Arc<std::sync::atomic::AtomicBool>>,
     transfers: Map<String, Arc<std::sync::atomic::AtomicBool>>,
     desktops: Map<String, rdp::Desktop>,
     app_handle: std::sync::OnceLock<tauri::AppHandle>,
@@ -82,13 +84,14 @@ impl Backend {
             open: Map::default(),
             drivers: Map::default(),
             local: Map::default(),
-            shared: Map::default(),
+            pool: Arc::default(),
             sessions: Map::default(),
             jobs: Map::default(),
             cursors: Map::default(),
             pages: Map::default(),
             decisions: Map::default(),
             transfers: Map::default(),
+            transfer_pauses: Map::default(),
             desktops: Map::default(),
             app_handle:Default::default(),
             terminals: Map::default(),
@@ -110,6 +113,7 @@ impl Backend {
     }
     fn close(&self, key: i64) -> Result<()> {
         lock(&self.open)?.remove(&key);
+        self.pool.invalidate(key)?;
         lock(&self.transfer_plans)?.retain(|plan| {
             !array(plan, "steps").iter().any(|step| {
                 ["source", "target"]
@@ -120,7 +124,6 @@ impl Backend {
         lock(&self.comparisons)?.retain(|_, v| v.lock().is_ok_and(|c| !c.involves(key)));
         lock(&self.drivers)?.remove(&key);
         lock(&self.local)?.remove(&key);
-        lock(&self.shared)?.retain(|k, _| !k.starts_with(&format!("{key}/")));
         lock(&self.sessions)?.retain(|_, s| s.lock().is_ok_and(|v| v.conn != key));
         lock(&self.cursors)?.retain(|_, s| s.conn != key);
         lock(&self.pages)?.retain(|_, p| p.conn != key);
@@ -128,48 +131,18 @@ impl Backend {
         lock(&self.terminals)?.retain(|_, t| t.conn != key);
         Ok(())
     }
-    fn client(&self, key: i64, name: &str, session: bool) -> Result<Arc<Mutex<engine::Db>>> {
+    fn client(&self, key: i64, name: &str, session: bool) -> Result<pool::Handle> {
+        let generation = self.pool.generation(key)?;
         ensure!(lock(&self.open)?.contains_key(&key), "请先打开连接");
-        let c = connections::credentials(self, key, None)?;
+        // 编辑器会话固定持有独立连接，不占用工具的短期配额。
         if session {
-            return Ok(Arc::new(Mutex::new(engine::connect(&c, name)?)));
+            let c = connections::credentials(self, key, None)?;
+            return Ok(pool::standalone(engine::connect(&c, name)?));
         }
-        if c["engine"] == "SQLite" {
-            return lock(&self.local)?
-                .get(&key)
-                .cloned()
-                .context("请重新打开数据库");
+        if let Some(local) = lock(&self.local)?.get(&key).cloned() {
+            return Ok(local);
         }
-        // 非会话请求按 (连接, 数据库) 复用连接，避免每条命令重复握手与认证
-        let cache_key = format!("{key}/{name}");
-        if let Some(db) = lock(&self.shared)?.get(&cache_key).cloned() {
-            return Ok(db);
-        }
-        let db = Arc::new(Mutex::new(engine::connect(&c, name)?));
-        lock(&self.shared)?.insert(cache_key, db.clone());
-        Ok(db)
-    }
-    // 长任务（导入导出、迁移等）使用独立连接，避免长时间占用复用连接
-    fn client_dedicated(&self, key: i64, name: &str) -> Result<Arc<Mutex<engine::Db>>> {
-        ensure!(lock(&self.open)?.contains_key(&key), "请先打开连接");
-        let c = connections::credentials(self, key, None)?;
-        if c["engine"] == "SQLite" {
-            return lock(&self.local)?
-                .get(&key)
-                .cloned()
-                .context("请重新打开数据库");
-        }
-        Ok(Arc::new(Mutex::new(engine::connect(&c, name)?)))
-    }
-    // 命令失败后丢弃该连接缓存的连接，下次请求重新建连，避免坏连接一直复用
-    fn invalidate_shared(&self, i: &Value) {
-        let Some(key) = i["connectionId"].as_i64().or_else(|| i["id"].as_i64()) else {
-            return;
-        };
-        let prefix = format!("{key}/");
-        if let Ok(mut shared) = self.shared.lock() {
-            shared.retain(|k, _| !k.starts_with(&prefix));
-        }
+        self.pool.checkout(self, key, name, generation)
     }
     fn dispatch(&self, cmd: &str, i: &Value, events: Option<Channel<Value>>) -> Result<Value> {
         if i["runtime"]["values"].is_object() {
@@ -197,7 +170,7 @@ impl Backend {
         if let Some(key) = driver_id {
             let handle = lock(&self.drivers)?.get(&key).cloned();
             if let Some(handle) = handle {
-                return drivers::dispatch(self, key, &mut *lock(&handle)?, cmd, i);
+                return handle.execute(self, key, cmd, i);
             }
         }
         match cmd {
@@ -243,14 +216,8 @@ impl Backend {
             | "tables_release_page"
             | "tables_rebase_page" => tables::page(self, cmd, i),
             "transfer_cancel" => {
-                if matches!(text(i, "decision"), "retry" | "skip" | "reconfigure") {
-                    let sender = lock(&self.decisions)?
-                        .remove(required(i, "taskId")?)
-                        .context("任务已结束等待")?;
-                    sender
-                        .try_send(text(i, "decision").to_owned())
-                        .context("操作未送达")?;
-                    return Ok(json!({"success":true,"accepted":true}));
+                if i.get("decision").is_some() {
+                    return tools::decide(self, i);
                 }
                 if let Some(t) = lock(&self.transfers)?.get(required(i, "taskId")?) {
                     t.store(true, std::sync::atomic::Ordering::Release);
@@ -291,6 +258,10 @@ impl Backend {
                 } else {
                     text(i, "databaseName")
                 };
+                // PostgreSQL 删除或重命名数据库前必须释放相应空闲会话。
+                if matches!(cmd, "databases_delete" | "databases_update") {
+                    self.pool.invalidate(key)?;
+                }
                 let client = self.client(key, name, false)?;
                 let mut db = lock(&client)?;
                 match cmd {
@@ -340,18 +311,7 @@ async fn call(
 ) -> Result<Value, String> {
     let backend = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let result = backend.dispatch(cmd, &input, events);
-        if let Err(err) = &result {
-            // 仅连接类错误才丢弃缓存连接，普通 SQL 错误保持复用
-            let message = format!("{err:#}").to_lowercase();
-            if ["connection", "连接", "closed", "broken", "reset", "timeout", "超时", "gone away"]
-                .iter()
-                .any(|word| message.contains(word))
-            {
-                backend.invalidate_shared(&input);
-            }
-        }
-        result.map_err(|e| format!("{e:#}"))
+        backend.dispatch(cmd, &input, events).map_err(|e| format!("{e:#}"))
     })
     .await
     .map_err(|e| e.to_string())?

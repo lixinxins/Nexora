@@ -15,6 +15,19 @@ export const useSidebarStore = create((set) => ({
   contextMenu: null,
   focusedConnectionId: null,
   actions: {
+    forgetDatabase: (key) => set((state) => {
+      const remove = (items) => {
+        const next = new Set(items)
+        next.delete(key)
+        return next
+      }
+      return {
+        expandedDatabases: remove(state.expandedDatabases),
+        loadedEmptyDatabases: remove(state.loadedEmptyDatabases),
+        loadingDatabases: remove(state.loadingDatabases),
+        selectedTable: state.selectedTable === key ? '' : state.selectedTable
+      }
+    }),
     setExpandedConnections: (updater) => {
       set((state) => ({
         expandedConnections: typeof updater === 'function' ? updater(state.expandedConnections) : updater

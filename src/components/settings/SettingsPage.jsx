@@ -397,7 +397,11 @@ export default function SettingsPage() {
             </div>
           )}
           {hits.map((group) => {
-            const scoped = group.page.id === 'database' && group.title === '连接与缓存' && !term
+            const poolGroup = group.title === '数据库连接池'
+            const scoped = group.page.id === 'database' && (group.title === '连接与缓存' || poolGroup) && !term
+            const localPool = poolGroup && currentScope && ['SQLite', 'DuckDB'].includes(
+              dbOptions.find((c) => String(c.id) === currentScope)?.engine
+            )
             return (
               <section className="np-group" key={group.page.id + group.title}>
                 <div className="np-heading">
@@ -429,8 +433,17 @@ export default function SettingsPage() {
                   )}
                 </div>
                 <div className="np-card">
-                  {group.fields.map((row) => {
+                  {localPool && (
+                    <div className="np-row">
+                      <div className="np-label">
+                        <strong>本地数据库</strong>
+                        <small>SQLite 和 DuckDB 复用本地数据库句柄，不占用网络连接池。</small>
+                      </div>
+                    </div>
+                  )}
+                  {!localPool && group.fields.map((row) => {
                     const key = row.key
+                    if (key === 'poolGlobalMax' && currentScope) return null
                     const connectionId = connectionKeys.includes(key) ? currentScope : ''
                     const custom = connectionId && Object.hasOwn(overrides[connectionId] ?? {}, key)
                     const value = custom ? overrides[connectionId][key] : values[key]

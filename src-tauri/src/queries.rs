@@ -13,7 +13,7 @@ use tauri::ipc::Channel;
 pub struct Session {
     pub conn: i64,
     database: String,
-    client: Arc<Mutex<Db>>,
+    client: pool::Handle,
     used: Instant,
     points: Vec<(String, usize, u64)>,
     tx: Option<(usize, u64)>,
@@ -770,7 +770,7 @@ mod tests {
         let s = Session {
             conn: 1,
             database: "main".into(),
-            client: Arc::new(Mutex::new(db)),
+            client: pool::standalone(db),
             used: Instant::now(),
             tx: None,
             points: vec![],

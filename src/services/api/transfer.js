@@ -1,7 +1,7 @@
 import { action, change } from './client.js'
 
 export const transfer = {
-  decide: (taskId, decision) => action('transfer_cancel', { taskId, decision }),
+  decide: (taskId, decision, options) => action('transfer_cancel', { taskId, decision, ...options }),
   cancel: (taskId) => action('transfer_cancel', { taskId }),
   transferDataPage: (input) => change('transfer_data_page', input),
   previewImport: (connectionId, databaseName, tableName, filePath, schemaName) =>
